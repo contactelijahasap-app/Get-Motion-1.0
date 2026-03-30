@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MOTION — Artist Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090e;--bg2:#0c0f18;--bg3:#111520;--card:#131825;--card2:#181e2c;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --neon:#00f5a0;--neon2:#00c8ff;--neon3:#ff3cac;--neon4:#ffbe0b;--neon5:#a259ff;
+  --text:#eef0f7;--text2:#8a9ab5;--text3:#3e4e68;--red:#ff4d6d;
+  --fd:'Bebas Neue',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+  --r:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#030508;font-family:var(--fb);}
+#root{height:100%;display:flex;justify-content:center;align-items:flex-start;padding:16px 0 32px;}
+.phone{width:min(390px,100vw);min-height:min(844px,100dvh);background:var(--bg);border-radius:clamp(0px,44px,44px);border:1.5px solid rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(0,0,0,.8),0 40px 120px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.07);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.sb{height:44px;padding:14px 24px 0;display:flex;justify-content:space-between;align-items:center;background:var(--bg);flex-shrink:0;position:relative;z-index:10;}
+.sb-time{font-weight:600;font-size:15px;color:var(--text);}
+.sb-right{display:flex;gap:5px;align-items:center;color:var(--text);}
+.di{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;}
+.screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;padding-bottom:90px;scrollbar-width:none;}
+.screen::-webkit-scrollbar{display:none;}
+.screen.on{display:flex;}
+/* Tabs */
+.tabs{position:absolute;bottom:0;left:0;right:0;height:82px;background:rgba(8,10,16,.97);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding:10px 2px 0;z-index:100;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 1px;cursor:pointer;transition:all .2s;border-radius:10px;position:relative;}
+.tab-i{font-size:17px;transition:all .2s;}
+.tab-l{font-size:8.5px;font-weight:600;letter-spacing:.5px;color:var(--text3);text-transform:uppercase;transition:all .2s;}
+.tab.on .tab-l{color:var(--neon);}
+.tab.on .tab-i{filter:drop-shadow(0 0 5px var(--neon));transform:translateY(-1px);}
+.notif{position:absolute;top:2px;right:6px;width:6px;height:6px;background:var(--neon3);border-radius:50%;border:1.5px solid var(--bg);}
+/* Onboarding */
+.ob{background:var(--bg);justify-content:center;align-items:center;padding:28px 24px 36px;gap:0;}
+.ob-logo{font-family:var(--fd);font-size:68px;letter-spacing:10px;background:linear-gradient(135deg,var(--neon) 0%,var(--neon2) 50%,var(--neon5) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:5px;animation:lg 3s ease-in-out infinite alternate;}
+@keyframes lg{from{filter:drop-shadow(0 0 12px rgba(0,245,160,.4))}to{filter:drop-shadow(0 0 28px rgba(0,200,255,.6))}}
+.ob-tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--text3);margin-bottom:32px;}
+.ob-hero{width:100%;height:160px;background:var(--card);border-radius:20px;border:1px solid var(--border2);margin-bottom:28px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.ob-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,.05) 1px,transparent 1px);background-size:28px 28px;}
+.ob-orb{width:100px;height:100px;border-radius:50%;position:absolute;background:radial-gradient(circle,rgba(0,245,160,.25) 0%,rgba(0,200,255,.12) 50%,transparent 70%);animation:op 4s ease-in-out infinite;}
+@keyframes op{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.3);opacity:1}}
+.ob-txt{position:relative;z-index:2;text-align:center;}
+.ob-txt .big{font-family:var(--fd);font-size:44px;letter-spacing:4px;color:var(--text);line-height:1;}
+.ob-txt .sm{font-size:10px;color:var(--neon);letter-spacing:3px;text-transform:uppercase;margin-top:4px;}
+/* Buttons */
+.btn-p{width:100%;padding:16px;background:var(--neon);border:none;border-radius:14px;font-family:var(--fd);font-size:19px;letter-spacing:3px;color:#000;cursor:pointer;transition:all .2s;box-shadow:0 8px 28px rgba(0,245,160,.28);margin-bottom:10px;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 12px 36px rgba(0,245,160,.4);}
+.btn-s{width:100%;padding:12px;background:transparent;border:1px solid var(--border2);border-radius:14px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;}
+.btn-s:hover{border-color:var(--neon);color:var(--neon);}
+.btn-sm{padding:10px 18px;background:linear-gradient(135deg,var(--neon),var(--neon2));border:none;border-radius:10px;font-family:var(--fd);font-size:15px;letter-spacing:2px;color:#000;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(0,245,160,.3);}
+.btn-sm:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,245,160,.45);}
+.btn-outline{padding:8px 14px;background:transparent;border:1px solid var(--border2);border-radius:10px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;}
+.btn-outline:hover{border-color:var(--neon2);color:var(--neon2);}
+.btn-danger{padding:7px 11px;background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.2);border-radius:9px;font-size:11px;font-weight:600;color:var(--red);cursor:pointer;transition:all .2s;}
+.btn-danger:hover{background:rgba(255,77,109,.22);}
+.add-btn{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--neon) 0%,var(--neon2) 100%);border:none;display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer;color:#000;font-weight:900;box-shadow:0 4px 20px rgba(0,245,160,.4);transition:all .2s;flex-shrink:0;line-height:1;}
+.add-btn:hover{transform:scale(1.1) translateY(-2px);box-shadow:0 8px 30px rgba(0,245,160,.55);}
+.add-btn:active{transform:scale(.96);}
+/* Layout */
+.sh{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;}
+.sh-t{font-family:var(--fd);font-size:38px;letter-spacing:3px;color:var(--text);line-height:1;}
+.sh-s{font-size:12px;color:var(--text2);margin-top:3px;}
+.section{padding:14px 20px 0;}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.sec-link{font-size:12px;color:var(--neon);cursor:pointer;font-weight:500;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+/* Modals */
+.modal-wrap{position:absolute;inset:0;background:rgba(7,9,14,.98);z-index:200;overflow-y:auto;scrollbar-width:none;padding:18px 20px 48px;display:none;flex-direction:column;}
+.modal-wrap.on{display:flex;}
+.modal-wrap::-webkit-scrollbar{display:none;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.modal-title{font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--text);}
+.modal-sub{font-size:12px;color:var(--text2);margin-bottom:20px;}
+.close-btn{padding:7px 13px;background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:10px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.close-btn:hover{border-color:var(--red);color:var(--red);}
+/* Form fields */
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--neon2);margin-bottom:6px;}
+.field input[type=text],.field input[type=number],.field input[type=email],.field input[type=password],.field input[type=month],.field textarea,.field select{width:100%;padding:12px 13px;background:#0f1522;border:1.5px solid rgba(0,200,255,.3);border-radius:11px;font-family:var(--fb);font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,245,160,.1);}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);}
+.field input[type=date],.field input[type=time]{width:100%;padding:12px 13px;background:#0f1522;border:1.5px solid rgba(0,245,160,.45);border-radius:11px;font-family:var(--fb);font-size:13px;color:var(--neon);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;cursor:pointer;}
+.field input[type=date]:focus,.field input[type=time]:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,245,160,.12);}
+.field input[type=date]::-webkit-calendar-picker-indicator,.field input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1) sepia(1) saturate(3) hue-rotate(90deg);cursor:pointer;opacity:.9;}
+.field.dt label{color:var(--neon);}
+.field select{background:#0f1522;color:var(--text);}
+.field select option{background:#0f1522;}
+.field textarea{resize:none;height:72px;line-height:1.5;}
+.field-row{display:flex;gap:9px;}
+.field-row .field{flex:1;}
+.form-actions{display:flex;gap:9px;margin-top:6px;}
+/* Stats */
+.stats{display:flex;gap:9px;padding:12px 20px 0;}
+.stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 8px;text-align:center;}
+.stat-v{font-family:var(--fd);font-size:26px;letter-spacing:1px;line-height:1;margin-bottom:2px;}
+.stat-l{font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);font-weight:600;}
+/* Show cards */
+.show-c{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:9px;transition:all .2s;}
+.show-c:hover{border-color:var(--border2);}
+.show-venue{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.show-meta{font-size:11px;color:var(--text2);}
+.money-row{display:flex;gap:6px;margin-top:9px;}
+.mc{flex:1;background:var(--bg3);border-radius:9px;padding:8px;text-align:center;}
+.mc-l{font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:2px;}
+.mc-v{font-family:var(--fm);font-size:12px;font-weight:700;}
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;}
+.bg{background:rgba(0,245,160,.12);color:var(--neon);}
+.by{background:rgba(255,190,11,.12);color:var(--neon4);}
+.br{background:rgba(255,77,109,.12);color:var(--red);}
+.bb{background:rgba(0,200,255,.12);color:var(--neon2);}
+.bp{background:rgba(162,89,255,.12);color:var(--neon5);}
+.bdp{background:rgba(255,60,172,.12);color:var(--neon3);}
+/* Date box */
+.db{width:48px;height:52px;background:var(--bg3);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);}
+.db-m{font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--neon2);font-weight:600;}
+.db-d{font-family:var(--fd);font-size:24px;color:var(--text);line-height:1;}
+/* Vault */
+.vault-c{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:9px;display:flex;gap:12px;align-items:center;transition:all .2s;}
+.vault-c:hover{border-color:var(--neon2);}
+.vault-art{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.vault-info{flex:1;min-width:0;}
+.vault-t{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vault-m{font-size:11px;color:var(--text2);margin-bottom:5px;}
+.vtags{display:flex;gap:4px;flex-wrap:wrap;}
+.vtag{padding:2px 6px;border-radius:20px;font-size:9.5px;font-weight:600;}
+.stem-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:20px;font-size:9.5px;font-weight:600;background:rgba(0,200,255,.1);color:var(--neon2);}
+/* Goals */
+.goal-i{margin-bottom:13px;}
+.gbar{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.gfill{height:100%;border-radius:99px;transition:width .8s ease;}
+/* Content calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dh{text-align:center;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);font-weight:600;padding:3px 0;}
+.cal-d{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;position:relative;gap:1px;}
+.cal-d:hover{background:var(--bg3);}
+.cal-d.today{background:rgba(0,245,160,.12);color:var(--neon);font-weight:700;}
+.cal-d.hc{color:var(--text);}
+.cal-d.empty{opacity:.25;}
+.cal-d.sel{background:rgba(0,200,255,.15);color:var(--neon2);outline:1.5px solid var(--neon2);}
+.cdots{display:flex;gap:2px;position:absolute;bottom:2px;}
+.cdot{width:3px;height:3px;border-radius:50%;}
+/* Content items */
+.citem{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .2s;}
+.citem:hover{transform:translateX(2px);border-color:var(--border2);}
+.ci-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-t{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ci-m{font-size:10.5px;color:var(--text2);}
+.ci-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+/* Events */
+.ev-item{background:var(--card);border-left:3px solid var(--neon5);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;transition:all .2s;}
+.ev-item:hover{background:var(--card2);}
+.ev-info{flex:1;}
+.ev-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ev-meta{font-size:11px;color:var(--text2);}
+/* AI Suggestions */
+.ai-card{background:linear-gradient(135deg,rgba(0,245,160,.07),rgba(0,200,255,.04));border:1px solid rgba(0,245,160,.2);border-radius:14px;padding:16px;margin-bottom:10px;position:relative;overflow:hidden;}
+.ai-card::before{content:'';position:absolute;top:-15px;right:-15px;width:60px;height:60px;background:radial-gradient(circle,rgba(0,245,160,.2),transparent 70%);border-radius:50%;}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.ai-badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(0,245,160,.15);color:var(--neon);}
+.ai-sugg{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:7px;cursor:pointer;transition:all .2s;display:flex;gap:10px;align-items:flex-start;}
+.ai-sugg:hover{border-color:var(--neon);background:rgba(0,245,160,.05);transform:translateX(2px);}
+.ai-sugg.added{border-color:var(--neon);background:rgba(0,245,160,.08);opacity:.7;}
+.ai-sugg-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.ai-sugg-body{flex:1;}
+.ai-sugg-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ai-sugg-desc{font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:5px;}
+.ai-sugg-meta{display:flex;gap:5px;flex-wrap:wrap;}
+.ai-time-badge{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:20px;background:rgba(0,200,255,.1);color:var(--neon2);}
+.ai-platform-badge{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:20px;}
+.ai-add-btn{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--neon),var(--neon2));border:none;color:#000;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.ai-add-btn:hover{transform:scale(1.1);}
+/* Rollout overlay items in calendar */
+.rollout-item-cal{background:rgba(162,89,255,.12);border:1px solid rgba(162,89,255,.25);border-radius:10px;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:center;}
+.ric-dot{width:8px;height:8px;border-radius:50%;background:var(--neon5);flex-shrink:0;}
+.ric-info{flex:1;}
+.ric-t{font-size:12px;font-weight:600;color:var(--neon5);margin-bottom:1px;}
+.ric-d{font-size:10.5px;color:var(--text2);}
+/* Platform pills */
+.prow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-bottom:13px;}
+.prow::-webkit-scrollbar{display:none;}
+.ppill{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--border);white-space:nowrap;cursor:pointer;transition:all .2s;font-size:11px;font-weight:500;color:var(--text2);}
+.ppill.on{border-color:var(--neon);color:var(--neon);background:rgba(0,245,160,.07);}
+.pdot{width:6px;height:6px;border-radius:50%;}
+/* Countdown */
+.cdown{background:linear-gradient(135deg,rgba(162,89,255,.15),rgba(255,60,172,.08));border:1px solid rgba(162,89,255,.22);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;}
+.cdown::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(162,89,255,.3),transparent 70%);border-radius:50%;}
+.cd-n{font-family:var(--fd);font-size:22px;letter-spacing:2px;color:var(--text);margin-bottom:2px;position:relative;}
+.cd-l{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(162,89,255,.7);margin-bottom:12px;font-weight:600;position:relative;}
+.cd-nums{display:flex;gap:9px;position:relative;}
+.cd-u{text-align:center;}
+.cd-v{font-family:var(--fd);font-size:32px;color:var(--neon5);line-height:1;letter-spacing:1px;}
+.cd-ul{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-top:1px;}
+.cd-sep{font-family:var(--fd);font-size:28px;color:var(--text3);line-height:1.1;margin:0 -3px;}
+/* Fan map */
+.wmap{width:100%;height:140px;background:var(--card);border-radius:var(--r);border:1px solid var(--border);position:relative;overflow:hidden;margin-bottom:14px;}
+.wmap-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,200,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.04) 1px,transparent 1px);background-size:18px 18px;}
+.mdot{position:absolute;border-radius:50%;animation:mp 3s ease-in-out infinite;}
+@keyframes mp{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.hc-item{display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.hc-rank{font-family:var(--fd);font-size:20px;color:var(--text3);width:24px;letter-spacing:1px;flex-shrink:0;}
+.hc-info{flex:1;}
+.hc-city{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.hc-bar{height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.hc-fill{height:100%;border-radius:99px;}
+.hc-num{font-family:var(--fm);font-size:11px;font-weight:700;white-space:nowrap;}
+/* Rollout */
+.rt{position:relative;padding-left:16px;}
+.rt::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,var(--neon),var(--neon5),var(--neon3));border-radius:2px;}
+.ri{position:relative;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px;}
+.ri::before{content:'';position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:50%;border:2px solid var(--neon);background:var(--bg);flex-shrink:0;}
+.ri.done::before{background:var(--neon);}
+.ri-day{font-family:var(--fm);font-size:9.5px;color:var(--neon);font-weight:700;white-space:nowrap;padding-top:2px;min-width:34px;}
+.ri-c{flex:1;}
+.ri-t{font-size:11.5px;font-weight:600;color:var(--text);margin-bottom:1px;}
+.ri-d{font-size:10.5px;color:var(--text2);line-height:1.4;}
+/* Avatar */
+.avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--neon5),var(--neon3));display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:16px;color:#fff;letter-spacing:1px;border:2px solid var(--border2);cursor:pointer;}
+/* Divider */
+.div{height:1px;background:var(--border);margin:14px 20px;}
+/* Empty */
+.empty{text-align:center;padding:28px 16px;color:var(--text3);font-size:12px;line-height:1.6;}
+.empty-i{font-size:32px;margin-bottom:8px;}
+/* Toast */
+.toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--neon);border-radius:11px;padding:10px 18px;font-size:12px;font-weight:500;color:var(--neon);white-space:nowrap;z-index:999;animation:toastIn .3s ease;pointer-events:none;display:none;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* Stem upload */
+.stem-drop{width:100%;border:2px dashed rgba(0,245,160,.22);border-radius:13px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(0,245,160,.02);}
+.stem-drop:hover,.stem-drop.drag{border-color:var(--neon);background:rgba(0,245,160,.06);}
+.stem-types{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap;}
+.stem-type{padding:1px 6px;border-radius:20px;font-size:9px;font-weight:700;background:rgba(0,200,255,.1);color:var(--neon2);border:1px solid rgba(0,200,255,.15);}
+.stem-list{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+.stem-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;}
+.stem-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.stem-info{flex:1;min-width:0;}
+.stem-name{font-size:11px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stem-size{font-size:9.5px;color:var(--text3);}
+.stem-del{width:22px;height:22px;border-radius:6px;border:none;cursor:pointer;background:rgba(255,77,109,.1);color:var(--red);font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* Email report modal */
+.email-modal{position:absolute;inset:0;background:rgba(7,9,14,.98);z-index:250;display:none;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:18px 20px 48px;}
+.email-modal.on{display:flex;}
+.email-modal::-webkit-scrollbar{display:none;}
+.report-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:20px;margin-bottom:12px;}
+.report-title{font-family:var(--fd);font-size:22px;letter-spacing:2px;color:var(--text);margin-bottom:2px;}
+.report-month{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);}
+.report-total{font-family:var(--fd);font-size:44px;letter-spacing:1px;color:var(--neon);margin:12px 0 4px;}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.report-row:last-child{border-bottom:none;}
+.report-label{font-size:12px;color:var(--text2);}
+.report-val{font-family:var(--fm);font-size:13px;font-weight:700;}
+/* Paywall */
+.paywall{position:absolute;inset:0;z-index:300;display:none;flex-direction:column;overflow-y:auto;scrollbar-width:none;}
+.paywall.on{display:flex;}
+.paywall::-webkit-scrollbar{display:none;}
+.pw-bg{position:absolute;inset:0;background:linear-gradient(180deg,#07090e 0%,#0a0d18 50%,#07090e 100%);}
+.pw-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,160,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,.03) 1px,transparent 1px);background-size:24px 24px;}
+.pw-orb{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(162,89,255,.12) 0%,transparent 70%);top:-70px;right:-50px;pointer-events:none;}
+.pw-inner{position:relative;z-index:1;padding:24px 20px 48px;display:flex;flex-direction:column;min-height:100%;}
+.pw-logo{font-family:var(--fd);font-size:34px;letter-spacing:6px;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:3px;}
+.plan{border-radius:14px;padding:16px 18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;margin-bottom:10px;}
+.plan-free{background:var(--card);border:1.5px solid var(--border2);}
+.plan-monthly{background:linear-gradient(135deg,rgba(0,245,160,.1),rgba(0,200,255,.07));border:1.5px solid rgba(0,245,160,.3);}
+.plan-yearly{background:linear-gradient(135deg,rgba(162,89,255,.15),rgba(255,60,172,.08));border:1.5px solid rgba(162,89,255,.4);}
+.plan-badge{position:absolute;top:12px;right:12px;padding:2px 8px;border-radius:20px;font-size:9.5px;font-weight:700;letter-spacing:.5px;}
+.plan-name{font-family:var(--fd);font-size:20px;letter-spacing:2px;color:var(--text);margin-bottom:3px;}
+.plan-amount{font-family:var(--fd);font-size:34px;letter-spacing:1px;line-height:1;}
+.plan-period{font-size:11px;color:var(--text2);margin-bottom:8px;}
+.plan-perk{font-size:11.5px;color:var(--text2);margin-bottom:3px;}
+@media(max-width:420px){#root{padding:0;}.phone{border-radius:0;border:none;min-height:100dvh;}}
+/* Day detail panel */
+.day-panel{background:rgba(7,9,14,.97);border-top:1px solid var(--border);padding:14px 20px 20px;}
+.day-panel-title{font-family:var(--fd);font-size:18px;letter-spacing:2px;color:var(--text);margin-bottom:12px;}
+/* AI thinking */
+.ai-thinking{display:flex;align-items:center;gap:8px;padding:12px 14px;background:rgba(0,245,160,.05);border:1px solid rgba(0,245,160,.15);border-radius:11px;margin-bottom:10px;}
+.ai-thinking-dots{display:flex;gap:4px;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--neon);animation:aiDot 1.2s ease-in-out infinite;}
+.ai-dot:nth-child(2){animation-delay:.2s;}
+.ai-dot:nth-child(3){animation-delay:.4s;}
+@keyframes aiDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// MOTION MVP v4 — AI Content Engine + Full Feature Set
+// Pure vanilla JS — no re-render on input focus
+// ═══════════════════════════════════════════════════════
+
+const S={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
+
+let state={
+  onboarded:S.get('m_ob',false),plan:S.get('m_plan','free'),
+  artist:S.get('m_artist','Artist'),
+  tab:S.get('m_tab','dashboard'),
+  shows:S.get('m_shows',[]),vault:S.get('m_vault',[]),
+  releases:S.get('m_releases',[]),goals:S.get('m_goals',[]),
+  content:S.get('m_content',[]),events:S.get('m_events',[]),
+  activeRelease:null,contentFilter:'All',goalsTab:'goals',
+  contentView:'calendar',// 'calendar'|'ai'|'events'
+  selDay:null,// selected calendar day string
+  stemFiles:[],toastTimer:null,
+  aiSuggestions:[],aiGenerating:false,aiLastDate:null,
+  emailSettings:{email:'',autoSend:false},
+};
+
+function persist(){
+  S.set('m_ob',state.onboarded);S.set('m_plan',state.plan);
+  S.set('m_artist',state.artist);S.set('m_tab',state.tab);
+  S.set('m_shows',state.shows);S.set('m_vault',state.vault);
+  S.set('m_releases',state.releases);S.set('m_goals',state.goals);
+  S.set('m_content',state.content);S.set('m_events',state.events);
+}
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt$=v=>'$'+Number(v||0).toLocaleString();
+const today=()=>new Date().toISOString().split('T')[0];
+const fmtDate=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtShort=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+const getMD=d=>{if(!d)return{m:'---',day:'--'};const dt=new Date(d+'T12:00');return{m:dt.toLocaleDateString('en-US',{month:'short'}).toUpperCase(),day:dt.getDate()};};
+const daysUntil=d=>{if(!d)return null;return Math.ceil((new Date(d+'T12:00')-new Date())/86400000);};
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const LIMITS={shows:3,vault:5,releases:1,goals:3,content:10};
+function atLimit(k){if(state.plan!=='free')return false;const c={shows:state.shows.length,vault:state.vault.length,releases:state.releases.length,goals:state.goals.length,content:state.content.length};return(c[k]||0)>=LIMITS[k];}
+
+// ══ TOAST ══════════════════════════════════════════════
+function toast(msg,color){
+  clearTimeout(state.toastTimer);
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.querySelector('.phone')?.appendChild(el);}
+  el.textContent='✓ '+msg;
+  el.style.borderColor=color||'var(--neon)';el.style.color=color||'var(--neon)';
+  el.style.display='block';
+  state.toastTimer=setTimeout(()=>el.style.display='none',2800);
+}
+
+// ══ HELPERS ════════════════════════════════════════════
+function nowTime(){return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false});}
+
+const STEM_ICONS={'.wav':'🎚️','.mp3':'🎵','.aiff':'🎛️','.aif':'🎛️','.flac':'💎','.mid':'🎹','.midi':'🎹','.zip':'📦','.rar':'📦','.aac':'🔊','.ogg':'🔊'};
+const STEM_COLORS={'.wav':'rgba(0,245,160,.15)','.mp3':'rgba(0,200,255,.15)','.aiff':'rgba(162,89,255,.15)','.aif':'rgba(162,89,255,.15)','.flac':'rgba(255,190,11,.15)','.mid':'rgba(255,60,172,.15)','.midi':'rgba(255,60,172,.15)','.zip':'rgba(255,190,11,.15)','.rar':'rgba(255,190,11,.15)','.aac':'rgba(0,200,255,.15)','.ogg':'rgba(162,89,255,.15)'};
+function stemMeta(name){const ext=(name.toLowerCase().match(/\.[^.]+$/)||[''])[0];return{icon:STEM_ICONS[ext]||'📄',color:STEM_COLORS[ext]||'rgba(255,255,255,.06)',label:(ext||'.?').toUpperCase().replace('.','')};};
+function fmtBytes(b){return b<1048576?`${(b/1024).toFixed(0)} KB`:`${(b/1048576).toFixed(1)} MB`;}
+
+// ══ ROLLOUT GENERATOR ══════════════════════════════════
+function genRollout(name,rDate){
+  const d=new Date(rDate+'T12:00');
+  return[
+    {day:-28,task:'Announce Release Date',desc:'Post release date graphic across all platforms.'},
+    {day:-24,task:'Teaser Clip #1',desc:'5-second hook clip — no overlay. Pure vibe. TikTok first.'},
+    {day:-21,task:'Studio BTS Post',desc:'Behind-the-scenes of your recording session.'},
+    {day:-18,task:'Snippet #1 — The Verse',desc:'15-sec verse clip on TikTok + IG Reels.'},
+    {day:-14,task:'Cover Art Reveal',desc:'Full artwork drop. Add pre-save link to bio.'},
+    {day:-10,task:'Pre-Save Push',desc:'All platforms. Hard push the pre-save link.'},
+    {day:-7,task:'Snippet #2 — The Hook',desc:'Drop the chorus/hook. Maximize TikTok virality.'},
+    {day:-5,task:'Music Video Teaser',desc:'15-sec MV teaser. Release at midnight.'},
+    {day:-3,task:'Final Countdown Post',desc:'Countdown graphic + lyric card. IG story series.'},
+    {day:-1,task:'Day-Before Reminder',desc:'"Tomorrow." Let the anticipation do the work.'},
+    {day:0,task:'🔥 DROP DAY',desc:'MV live. Link everywhere. Respond to comments for 2 hours.'},
+    {day:3,task:'Fan Reaction Compilation',desc:'Screenshot reactions. Post appreciation story.'},
+    {day:7,task:'First-Week Milestone',desc:'Share first week numbers. Thank your fans.'},
+    {day:14,task:'Performance / Live Session',desc:'Acoustic or freestyle version. Feed the algorithm.'},
+    {day:21,task:'Milestone Celebration',desc:'Celebrate major milestones (100K streams, charting).'},
+  ].map(p=>({...p,id:uid(),done:false,date:new Date(d.getTime()+(p.day*86400000)).toISOString().split('T')[0]}));
+}
+
+// ══ AI CONTENT ENGINE ══════════════════════════════════
+const PLATFORM_TIMES={
+  TikTok:['7:00 AM','12:00 PM','5:00 PM','9:00 PM'],
+  Instagram:['6:00 AM','11:00 AM','2:00 PM','7:00 PM'],
+  YouTube:['12:00 PM','3:00 PM','6:00 PM'],
+  Twitter:['8:00 AM','12:00 PM','5:00 PM'],
+};
+
+// Content idea templates keyed by day-of-week + categories
+const CONTENT_TEMPLATES=[
+  {platform:'TikTok',type:'Snippet',icon:'🎵',color:'#ff005022',timeSlot:'7:00 AM',ideas:['Drop a 15-sec hook clip from your latest unreleased record','React to a trending sound with your own spin on it','Show your workflow: beat picking in the studio','Freestyle over a trending beat challenge','POV you just finished recording a banger']},
+  {platform:'TikTok',type:'BTS',icon:'🎬',color:'#ff005022',timeSlot:'5:00 PM',ideas:['Day in the life as an independent artist','Studio vlog: what it actually looks like','Show your writing process — notebook, voice memos, energy','Before the show: getting ready, soundcheck, crowd filing in','Real talk: the grind they don\'t show on social media']},
+  {platform:'Instagram',type:'Post',icon:'📸',color:'#e1306c22',timeSlot:'11:00 AM',ideas:['High-quality photo from your last show or session','Cover art teaser — blurred or partial reveal','Fan appreciation post — screenshot a fan comment','Aesthetic studio shots — mic, headphones, mixing board','Behind the scenes from your last shoot']},
+  {platform:'Instagram',type:'Story',icon:'📱',color:'#e1306c22',timeSlot:'6:00 AM',ideas:['Poll: which song should drop next?','Question sticker: what do you want to hear from me?','Countdown sticker to your release date','Share a fan\'s cover or remix of your song','This or That: tour life vs studio life']},
+  {platform:'Instagram',type:'Reel',icon:'🎞️',color:'#e1306c22',timeSlot:'7:00 PM',ideas:['Vibe check — trending audio over your aesthetic content','30-sec live performance clip','Song concept explained in 30 seconds','Transition video from raw studio take to final mix','Artist spotlight: feature a producer or collaborator']},
+  {platform:'YouTube',type:'Video',icon:'🎬',color:'#ff000022',timeSlot:'3:00 PM',ideas:['Official music video release','Extended studio session vlog','Freestyle Fridays: raw & unfiltered flow','Gear rundown: what equipment you use to make music','Full-length listening session with commentary']},
+  {platform:'TikTok',type:'Engagement',icon:'🔥',color:'#ff005022',timeSlot:'9:00 PM',ideas:['Respond to top fan comments in a video','Duet with a fan covering your song','Stitch a music critic or react to their take','Challenge: can you guess the beat? (play snippets)','Announce something with no context — let them speculate']},
+  {platform:'Instagram',type:'Live',icon:'📡',color:'#e1306c22',timeSlot:'8:00 PM',ideas:['Live Q&A with fans — let them ask anything','Open studio session — work on a song live','Announce a show or release during a live stream','Freestyle + take beat requests from comments','Collab live: invite another artist to your stream']},
+];
+
+const OPTIMAL_DAYS={
+  TikTok:['Tuesday','Friday','Saturday'],
+  Instagram:['Monday','Wednesday','Thursday','Friday'],
+  YouTube:['Wednesday','Friday','Saturday'],
+};
+
+function generateAISuggestions(targetDate){
+  const d=new Date(targetDate+'T12:00');
+  const dow=d.toLocaleDateString('en-US',{weekday:'long'});
+  const suggestions=[];
+
+  // Check if any rollout items fall on or near this date
+  const rolloutItems=[];
+  state.releases.forEach(r=>{
+    r.plan?.forEach(p=>{
+      const diff=Math.abs(daysUntil(p.date)-daysUntil(targetDate));
+      if(diff<=1&&!p.done) rolloutItems.push({...p,songName:r.songName});
+    });
+  });
+
+  // Check existing content for this day to avoid duplicates
+  const existing=state.content.filter(c=>c.date===targetDate).map(c=>c.platform);
+
+  // Build smart suggestions
+  let pool=[...CONTENT_TEMPLATES];
+
+  // Prioritize platforms not already scheduled
+  const missingPlatforms=pool.filter(t=>!existing.includes(t.platform));
+  const prioritized=[...missingPlatforms,...pool.filter(t=>existing.includes(t.platform))];
+
+  // Pick 4-5 varied suggestions
+  const seen=new Set();
+  for(let t of prioritized){
+    if(suggestions.length>=5) break;
+    const key=t.platform+t.type;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    const idea=t.ideas[Math.floor(Math.random()*t.ideas.length)];
+    const isOptimal=OPTIMAL_TIMES[t.platform]?.includes(dow)||true;
+    suggestions.push({
+      id:uid(),platform:t.platform,type:t.type,icon:t.icon,
+      color:t.color,time:t.timeSlot,
+      title:idea,
+      desc:buildContext(idea,targetDate,rolloutItems),
+      added:false,
+      isOptimal,
+    });
+  }
+
+  // If there's a rollout item, add it as a special suggestion
+  rolloutItems.slice(0,1).forEach(r=>{
+    suggestions.unshift({
+      id:uid(),platform:'All Platforms',type:'Rollout',icon:'🚀',
+      color:'rgba(162,89,255,.15)',time:'12:00 PM',
+      title:`[${r.songName}] ${r.task}`,
+      desc:r.desc,added:false,isOptimal:true,isRollout:true,
+    });
+  });
+
+  return suggestions;
+}
+
+// Fix missing var
+const OPTIMAL_TIMES=OPTIMAL_DAYS;
+
+function buildContext(idea,date,rolloutItems){
+  const parts=[];
+  if(rolloutItems.length) parts.push(`Ties into your "${rolloutItems[0].songName}" rollout.`);
+  const d=new Date(date+'T12:00');
+  const dow=d.toLocaleDateString('en-US',{weekday:'long'});
+  if(['Friday','Saturday'].includes(dow)) parts.push('Peak engagement day — post for max reach.');
+  if(['Monday'].includes(dow)) parts.push('Monday motivation — your fans want energy.');
+  return parts.join(' ')||'Consistent posting builds algorithmic reach.';
+}
+
+function runAIGenerate(date){
+  state.aiGenerating=true;
+  state.aiLastDate=date;
+  reRender();
+  setTimeout(()=>{
+    state.aiSuggestions=generateAISuggestions(date);
+    state.aiGenerating=false;
+    reRender();
+  },1200);
+}
+
+function addSuggestionToCalendar(id){
+  const sugg=state.aiSuggestions.find(s=>s.id===id);
+  if(!sugg) return;
+  if(atLimit('content')&&!state.editId){showPaywall(()=>addSuggestionToCalendar(id));return;}
+  const entry={
+    id:uid(),title:sugg.title,platform:sugg.platform,
+    type:sugg.type,date:state.aiLastDate||today(),
+    time:sugg.time,status:'Planned',notes:sugg.desc,
+    aiGenerated:true,
+  };
+  state.content=[...state.content,entry];
+  state.aiSuggestions=state.aiSuggestions.map(s=>s.id===id?{...s,added:true}:s);
+  persist();
+  toast('Added to calendar!');
+  reRender();
+}
+
+// ══ EVENT TYPES ════════════════════════════════════════
+const EVENT_TYPES=[
+  {id:'interview',label:'Interview',icon:'🎙️',color:'var(--neon2)',bg:'rgba(0,200,255,.12)',timing:'Schedule 1-2 weeks before a release drop for maximum press impact.'},
+  {id:'mv_shoot',label:'Music Video Shoot',icon:'🎬',color:'var(--neon3)',bg:'rgba(255,60,172,.12)',timing:'Book 4-6 weeks before your release date. Allow 3 days for editing.'},
+  {id:'studio',label:'Studio Session',icon:'🎹',color:'var(--neon)',bg:'rgba(0,245,160,.12)',timing:'Regular sessions Tuesday–Thursday hit your most productive window.'},
+  {id:'photoshoot',label:'Photo Shoot',icon:'📷',color:'var(--neon4)',bg:'rgba(255,190,11,.12)',timing:'Shoot 2-3 weeks before a rollout so assets are ready for promo.'},
+  {id:'meet_greet',label:'Meet & Greet',icon:'🤝',color:'var(--neon5)',bg:'rgba(162,89,255,.12)',timing:'Schedule 30 mins before showtime or at a venue pop-up.'},
+  {id:'live_session',label:'Social Media Live',icon:'📡',color:'var(--neon3)',bg:'rgba(255,60,172,.12)',timing:'Thursdays 7-9PM and Sundays 3-6PM get the highest concurrent viewers.'},
+  {id:'release_party',label:'Release Party',icon:'🎉',color:'var(--neon)',bg:'rgba(0,245,160,.1)',timing:'Night of or day after release. Keep momentum going.'},
+  {id:'promo_run',label:'Promo Run',icon:'🚗',color:'var(--neon2)',bg:'rgba(0,200,255,.1)',timing:'Block 3-5 days before release: radio, blogs, playlist pitching.'},
+];
+
+// ══ EMAIL REPORT ═══════════════════════════════════════
+function buildMonthlyReport(yr,mo){
+  const prefix=`${yr}-${String(mo+1).padStart(2,'0')}`;
+  const monthShows=state.shows.filter(s=>s.date.startsWith(prefix));
+  const earnings=monthShows.reduce((a,s)=>a+(+s.guarantee||0),0);
+  const merch=monthShows.reduce((a,s)=>a+(+s.merch||0),0);
+  const travel=monthShows.reduce((a,s)=>a+(+s.travel||0),0);
+  const deposits=monthShows.filter(s=>s.depositPaid).reduce((a,s)=>a+(+s.deposit||0),0);
+  const net=earnings+merch-travel;
+  const contentPosted=state.content.filter(c=>c.date.startsWith(prefix)&&c.status==='Done').length;
+  const contentPlanned=state.content.filter(c=>c.date.startsWith(prefix)).length;
+  const monthName=new Date(yr,mo,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  return{monthName,earnings,merch,travel,deposits,net,shows:monthShows.length,contentPosted,contentPlanned};
+}
+
+// ══ SCREEN RENDERERS ════════════════════════════════════
+
+// STATUSBAR
+function renderSB(){
+  return`<div class="sb"><div class="sb-time">${nowTime()}</div><div class="di"></div><div class="sb-right">
+    <svg width="14" height="10" fill="currentColor" viewBox="0 0 16 12"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity="0.3"/></svg>
+    <svg width="14" height="10" fill="currentColor" viewBox="0 0 16 12"><path d="M8 2.4C5.5 2.4 3.2 3.4 1.5 5L0 3.5C2.1 1.3 5 0 8 0s5.9 1.3 8 3.5L14.5 5C12.8 3.4 10.5 2.4 8 2.4z"/><path d="M8 6.2C6.4 6.2 5 6.8 4 7.8L2.5 6.3C3.9 4.9 5.8 4 8 4s4.1.9 5.5 2.3L12 7.8C11 6.8 9.6 6.2 8 6.2z"/><circle cx="8" cy="10" r="2"/></svg>
+    <svg width="23" height="10" fill="currentColor" viewBox="0 0 25 12"><rect x="0" y="1" width="22" height="10" rx="3.5" stroke="currentColor" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="16" height="7" rx="2.5"/><path d="M23 4.5v3c.8-.4 1.3-1.5 0-3z"/></svg>
+  </div></div>`;
+}
+
+// ONBOARDING
+function renderOB(){
+  return`<div class="screen ob on" id="scr-ob">
+    <div class="ob-logo">MOTION</div>
+    <div class="ob-tag">Artist Manager in Your Pocket</div>
+    <div class="ob-hero"><div class="ob-grid"></div><div class="ob-orb"></div><div class="ob-txt"><div class="big">BUILD</div><div class="sm">Your Career. Your Rules.</div></div></div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:9px;margin-bottom:24px">
+      ${[['📅','Track Shows & Money','Log every gig, deposit, merch, profit'],['🚀','AI Release Rollouts','30-day plans generated automatically'],['🤖','Daily Content AI','Smart ideas matched to your audience'],['🌍','Fan Heat Map','See where your listeners live']].map(([i,t,d])=>`
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--card);border-radius:13px;border:1px solid var(--border)">
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(0,245,160,.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${i}</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:1px">${t}</div><div style="font-size:11px;color:var(--text2)">${d}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="field" style="width:100%;margin-bottom:13px"><label>Your Artist Name</label><input type="text" id="ob-name" placeholder="Enter your name or alias..." autocomplete="off" value="${esc(state.artist==='Artist'?'':state.artist)}"></div>
+    <button class="btn-p" onclick="doStart()">START MY CAREER</button>
+    <button class="btn-s" onclick="doStart()">Skip for now</button>
+  </div>`;
+}
+function doStart(){state.artist=document.getElementById('ob-name')?.value.trim()||'Artist';state.onboarded=true;persist();render();}
+
+// DASHBOARD
+function renderDash(){
+  const upcoming=state.shows.filter(s=>s.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
+  const nextR=state.releases.filter(r=>r.releaseDate>=today()).sort((a,b)=>a.releaseDate.localeCompare(b.releaseDate))[0];
+  const du=nextR?daysUntil(nextR.releaseDate):null;
+  const todayPosts=state.content.filter(c=>c.date===today());
+  const todayEvents=state.events.filter(e=>e.date===today());
+  const mGoals=state.goals.filter(g=>g.month===today().slice(0,7));
+  const h=new Date().getHours();
+  const ytd=state.shows.reduce((a,s)=>a+(+s.guarantee||0)+(+s.merch||0)-(+s.travel||0),0);
+
+  return`<div class="screen on" id="scr-dash">
+    <div class="sh" style="padding-top:18px"><div>
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--text);line-height:1.1">${h<12?'GM':'GE'}, <span style="color:var(--neon)">${esc(state.artist)}</span> 👋</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>
+    </div><div class="avatar">${esc(state.artist).slice(0,2).toUpperCase()}</div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-v" style="color:var(--neon)">${state.shows.filter(s=>s.date>=today()).length}</div><div class="stat-l">Shows</div></div>
+      <div class="stat"><div class="stat-v" style="color:var(--neon2)">${state.content.filter(c=>c.date>=today()).length}</div><div class="stat-l">Posts</div></div>
+      <div class="stat"><div class="stat-v" style="color:var(--neon5)">${state.vault.length}</div><div class="stat-l">Vault</div></div>
+      <div class="stat"><div class="stat-v" style="color:var(--neon4)">${du!=null?Math.max(0,du):'–'}</div><div class="stat-l">Drop Day</div></div>
+    </div>
+    ${nextR?`<div class="section"><div class="sec-lbl">Next Release</div><div class="cdown">
+      <div class="cd-n">${esc(nextR.songName)}</div>
+      <div class="cd-l">Official Drop — ${fmtDate(nextR.releaseDate)}</div>
+      <div class="cd-nums">
+        <div class="cd-u"><div class="cd-v">${Math.max(0,du||0)}</div><div class="cd-ul">Days</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-u"><div class="cd-v">${String(new Date().getHours()).padStart(2,'0')}</div><div class="cd-ul">Hrs</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-u"><div class="cd-v">${String(new Date().getMinutes()).padStart(2,'0')}</div><div class="cd-ul">Min</div></div>
+      </div></div></div>`:''}
+    ${(todayPosts.length||todayEvents.length)?`<div class="section"><div class="sec-lbl">Today (${todayPosts.length+todayEvents.length} items)</div>
+      ${todayEvents.map(e=>{const et=EVENT_TYPES.find(x=>x.id===e.type)||EVENT_TYPES[0];return`<div class="citem" style="border-left:3px solid ${et.color}">
+        <div class="ci-icon" style="background:${et.bg}">${et.icon}</div>
+        <div class="ci-info"><div class="ci-t">${esc(e.title)}</div><div class="ci-m">${et.label}${e.time?' · '+esc(e.time):''}</div></div>
+        <span class="badge bp">Event</span></div>`;}).join('')}
+      ${todayPosts.map(p=>`<div class="citem">
+        <div class="ci-icon" style="background:rgba(0,245,160,.1)">${p.platform==='TikTok'?'🎵':p.platform==='Instagram'?'📸':p.platform==='YouTube'?'🎬':'📣'}</div>
+        <div class="ci-info"><div class="ci-t">${esc(p.title)}</div><div class="ci-m">${esc(p.platform)}${p.time?' · '+esc(p.time):''}</div></div>
+        <div class="ci-dot" style="background:${p.status==='Done'?'var(--neon)':p.status==='Scheduled'?'var(--neon4)':'var(--text3)'}"></div>
+      </div>`).join('')}
+    </div>`:''}
+    <div class="section">
+      <div class="sec-hdr"><div class="sec-lbl" style="margin:0">Upcoming Shows</div><div class="sec-link" onclick="nav('shows')">See All</div></div>
+      ${upcoming.length===0?`<div class="empty"><div class="empty-i">🎤</div>No shows booked yet.</div>`
+      :upcoming.map(s=>{const{m,day}=getMD(s.date);const profit=(+s.guarantee||0)+(+s.merch||0)-(+s.travel||0);return`
+      <div class="show-c"><div style="display:flex;gap:10px;align-items:center">
+        <div class="db"><div class="db-m">${m}</div><div class="db-d">${day}</div></div>
+        <div style="flex:1"><div class="show-venue">${esc(s.venue)}</div><div class="show-meta">${esc(s.city)}${s.time?' · '+esc(s.time):''}</div>
+          <div style="margin-top:4px"><span class="badge ${s.depositPaid?'bg':'by'}">${s.depositPaid?'Deposit ✓':'Pending'}</span></div>
+        </div>
+        <div style="text-align:right"><div style="font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:1px">Net</div>
+          <div style="font-family:var(--fm);font-size:15px;font-weight:700;color:var(--neon)">${fmt$(profit)}</div></div>
+      </div></div>`;}).join('')}
+    </div>
+    ${mGoals.length?`<div class="section"><div class="sec-hdr"><div class="sec-lbl" style="margin:0">Monthly Goals</div><div class="sec-link" onclick="nav('goals')">Edit</div></div>
+      <div class="card">${mGoals.map((g,i)=>{const pct=Math.min(100,Math.round(((+g.current||0)/(+g.target||1))*100));const cols=['var(--neon)','var(--neon2)','var(--neon5)','var(--neon4)','var(--neon3)'];return`
+        <div class="goal-i" style="${i===mGoals.length-1?'margin-bottom:0':''}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:500;color:var(--text)">${esc(g.emoji||'🎯')} ${esc(g.name)}</span><span style="font-family:var(--fm);font-size:10.5px;color:${cols[i%5]}">${g.current||0} / ${g.target}</span></div>
+          <div class="gbar"><div class="gfill" style="width:${pct}%;background:${cols[i%5]}"></div></div>
+        </div>`;}).join('')}</div></div>`:''}
+    ${state.plan==='free'?`<div class="section"><div style="background:linear-gradient(135deg,rgba(162,89,255,.1),rgba(255,60,172,.06));border:1px solid rgba(162,89,255,.22);border-radius:13px;padding:14px">
+      <div style="font-family:var(--fd);font-size:10px;letter-spacing:3px;color:var(--neon5);margin-bottom:3px">FREE PLAN</div>
+      <div style="font-size:12px;color:var(--text);margin-bottom:8px">Upgrade for unlimited access to all features.</div>
+      <button class="btn-sm" style="font-size:13px;padding:9px 18px" onclick="showPaywall(null)">UPGRADE TO PRO</button>
+    </div></div>`:''}
+    <div style="height:18px"></div>
+  </div>`;
+}
+
+// SHOWS
+function renderShows(){
+  const upcoming=state.shows.filter(s=>s.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
+  const past=state.shows.filter(s=>s.date<today()).sort((a,b)=>b.date.localeCompare(a.date));
+  const ytd=state.shows.reduce((a,s)=>a+(+s.guarantee||0)+(+s.merch||0)-(+s.travel||0),0);
+  const outstanding=state.shows.filter(s=>!s.depositPaid).reduce((a,s)=>a+(+s.deposit||0),0);
+  return`<div class="screen on" id="scr-shows">
+    <div class="sh" style="padding-top:18px">
+      <div><div class="sh-t">SHOWS</div><div class="sh-s">${upcoming.length} Upcoming · ${past.length} Past</div></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-outline" onclick="openEmailReport()" style="padding:8px 11px;font-size:11px">📊 Report</button>
+        <button class="add-btn" onclick="openModal('show',null)">＋</button>
+      </div>
+    </div>
+    <div class="stats" style="padding-top:12px">
+      <div class="stat"><div class="stat-v" style="color:var(--neon)">${fmt$(ytd)}</div><div class="stat-l">YTD Net</div></div>
+      <div class="stat"><div class="stat-v" style="color:var(--neon3)">${fmt$(outstanding)}</div><div class="stat-l">Owed</div></div>
+      <div class="stat"><div class="stat-v" style="color:var(--neon4)">${state.shows.length}</div><div class="stat-l">Total</div></div>
+    </div>
+    <div class="section" style="padding-top:14px">
+      <div class="sec-lbl">Upcoming (${upcoming.length})</div>
+      ${upcoming.length===0?`<div class="empty"><div class="empty-i">🎤</div>No upcoming shows.<br>Tap + to log a gig.</div>`:
+      upcoming.map(s=>{const profit=(+s.guarantee||0)+(+s.merch||0)-(+s.travel||0);return`
+      <div class="show-c">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div class="show-venue">${esc(s.venue)}</div>
+            <div class="show-meta">${fmtDate(s.date)}${s.city?' · '+esc(s.city):''}${s.time?' · '+esc(s.time):''}</div>
+            <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">
+              <span class="badge ${s.depositPaid?'bg':'by'}">${s.depositPaid?'Deposit ✓':'Pending'}</span>
+              ${s.promoter?`<span class="badge bb">@${esc(s.promoter)}</span>`:''}
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:1px">Net Est.</div>
+            <div style="font-family:var(--fm);font-size:17px;font-weight:700;color:var(--neon)">${fmt$(profit)}</div>
+          </div>
+        </div>
+        <div class="money-row">
+          <div class="mc"><div class="mc-l">Guar.</div><div class="mc-v" style="color:var(--neon)">${fmt$(s.guarantee)}</div></div>
+          <div class="mc"><div class="mc-l">Dep.</div><div class="mc-v" style="color:var(--neon2)">${fmt$(s.deposit)}</div></div>
+          <div class="mc"><div class="mc-l">Merch</div><div class="mc-v" style="color:var(--neon4)">${fmt$(s.merch)}</div></div>
+          <div class="mc"><div class="mc-l">Travel</div><div class="mc-v" style="color:var(--red)">-${fmt$(s.travel)}</div></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:9px">
+          <button class="btn-outline" onclick="openModal('show','${s.id}')">Edit</button>
+          <button class="btn-danger" onclick="delItem('shows','${s.id}')">Delete</button>
+        </div>
+      </div>`;}).join('')}
+    </div>
+    ${past.length?`<div class="div"></div><div class="section" style="padding-top:0"><div class="sec-lbl">Past (${past.length})</div>
+      ${past.map(s=>{const{m,day}=getMD(s.date);const profit=(+s.guarantee||0)+(+s.merch||0)-(+s.travel||0);return`
+      <div class="show-c" style="opacity:.7"><div style="display:flex;gap:10px;align-items:center">
+        <div class="db" style="opacity:.6"><div class="db-m">${m}</div><div class="db-d">${day}</div></div>
+        <div style="flex:1"><div class="show-venue">${esc(s.venue)}</div><div class="show-meta">${esc(s.city||'')}</div><span class="badge bg">Paid ✓</span></div>
+        <div style="font-family:var(--fm);font-size:14px;font-weight:700;color:var(--neon)">${fmt$(profit)}</div>
+        <button class="btn-danger" style="padding:5px 9px" onclick="delItem('shows','${s.id}')">✕</button>
+      </div></div>`;}).join('')}
+    </div>`:''}
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+// CONTENT — Main hub with 3 sub-views
+function renderContent(){
+  const view=state.contentView;
+  const pColors={TikTok:'#ff0050',Instagram:'#e1306c',YouTube:'#ff0000',Promo:'#a259ff','All':'var(--neon)'};
+  const f=state.contentFilter;
+  const filtered=f==='All'?state.content:state.content.filter(c=>c.platform===f);
+  const sorted=[...filtered].sort((a,b)=>a.date.localeCompare(b.date));
+  const upcoming=sorted.filter(c=>c.date>=today()&&c.status!=='Done');
+  const done=sorted.filter(c=>c.status==='Done'||c.date<today());
+
+  const now=new Date();const yr=now.getFullYear();const mo=now.getMonth();
+  const firstDay=new Date(yr,mo,1).getDay();const dim=new Date(yr,mo+1,0).getDate();
+  let calDays=[];for(let i=0;i<firstDay;i++)calDays.push(null);for(let i=1;i<=dim;i++)calDays.push(i);
+
+  // Get rollout items for the current month
+  const rolloutThisMonth=[];
+  state.releases.forEach(r=>{r.plan?.forEach(p=>{if(p.date&&p.date.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`))rolloutThisMonth.push({...p,songName:r.songName});});});
+
+  // Selected day content
+  const sel=state.selDay;
+  const selContent=sel?state.content.filter(c=>c.date===sel):[];
+  const selEvents=sel?state.events.filter(e=>e.date===sel):[];
+  const selRollout=sel?rolloutThisMonth.filter(p=>p.date===sel):[];
+
+  return`<div class="screen on" id="scr-content">
+    <div class="sh" style="padding-top:18px">
+      <div><div class="sh-t">CONTENT</div><div class="sh-s">${state.content.length} Posts · ${state.events.length} Events</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-outline" style="padding:7px 10px;font-size:11px;${view==='ai'?'border-color:var(--neon);color:var(--neon)':''}" onclick="setContentView('ai')">🤖 AI</button>
+        <button class="btn-outline" style="padding:7px 10px;font-size:11px;${view==='events'?'border-color:var(--neon5);color:var(--neon5)':''}" onclick="setContentView('events')">📌 Events</button>
+        <button class="add-btn" onclick="openModal('content',null)">＋</button>
+      </div>
+    </div>
+
+    <!-- Sub-view tabs -->
+    <div style="padding:12px 20px 0;display:flex;gap:6px">
+      ${[['calendar','📅 Calendar'],['ai','🤖 AI Ideas'],['events','📌 Events']].map(([v,l])=>`
+      <button class="btn-outline" style="font-size:11px;padding:6px 12px;${state.contentView===v?'background:rgba(0,245,160,.08);border-color:var(--neon);color:var(--neon)':''}" onclick="setContentView('${v}')">${l}</button>`).join('')}
+    </div>
+
+    ${view==='calendar'?`
+    <!-- CALENDAR VIEW -->
+    <div class="section" style="padding-top:12px">
+      <div class="prow">
+        ${['All','TikTok','Instagram','YouTube','Promo'].map(p=>`<div class="ppill ${f===p?'on':''}" onclick="setContentFilter('${p}')"><div class="pdot" style="background:${pColors[p]||'#888'}"></div>${p}</div>`).join('')}
+      </div>
+      <div class="card" style="padding:12px;margin-bottom:12px">
+        <div style="text-align:center;font-family:var(--fd);font-size:12px;letter-spacing:2px;color:var(--text2);margin-bottom:8px">${now.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase()}</div>
+        <div class="cal-grid" style="margin-bottom:5px">${['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dh">${d}</div>`).join('')}</div>
+        <div class="cal-grid">${calDays.map((day)=>{
+          if(!day) return`<div class="cal-d empty"></div>`;
+          const d=`${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          const dots=state.content.filter(c=>c.date===d).slice(0,2).map(c=>pColors[c.platform]||'#888');
+          const hasEvent=state.events.some(e=>e.date===d);
+          const hasRollout=rolloutThisMonth.some(p=>p.date===d);
+          const isT=d===today();const isSel=d===sel;
+          return`<div class="cal-d ${isT?'today':''} ${isSel?'sel':''} ${dots.length||hasEvent||hasRollout?'hc':''}" onclick="selectDay('${d}')">
+            ${day}
+            <div class="cdots">
+              ${dots.map(c=>`<div class="cdot" style="background:${c}"></div>`).join('')}
+              ${hasEvent?`<div class="cdot" style="background:var(--neon5)"></div>`:''}
+              ${hasRollout?`<div class="cdot" style="background:var(--neon5);opacity:.7"></div>`:''}
+            </div></div>`;
+        }).join('')}</div>
+      </div>
+
+      <!-- Day detail panel -->
+      ${sel?`<div style="background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.12);border-radius:13px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-family:var(--fd);font-size:16px;letter-spacing:2px;color:var(--text)">${fmtShort(sel).toUpperCase()}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-outline" style="font-size:10px;padding:5px 9px" onclick="runAIGenerate('${sel}')">🤖 Get AI Ideas</button>
+            <button class="btn-outline" style="font-size:10px;padding:5px 9px" onclick="openModalForDay('content','${sel}')">+ Post</button>
+            <button class="btn-outline" style="font-size:10px;padding:5px 9px" onclick="openModalForDay('event','${sel}')">+ Event</button>
+          </div>
+        </div>
+        ${selRollout.map(p=>`<div class="rollout-item-cal">
+          <div class="ric-dot"></div>
+          <div class="ric-info"><div class="ric-t">🚀 ${esc(p.songName)}: ${esc(p.task)}</div><div class="ric-d">${esc(p.desc)}</div></div>
+        </div>`).join('')}
+        ${selEvents.map(e=>{const et=EVENT_TYPES.find(x=>x.id===e.type)||EVENT_TYPES[0];return`<div class="ev-item" style="border-left-color:${et.color}">
+          <div class="ci-icon" style="background:${et.bg};width:32px;height:32px;border-radius:9px;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${et.icon}</div>
+          <div class="ev-info"><div class="ev-title">${esc(e.title)}</div><div class="ev-meta">${et.label}${e.time?' · '+esc(e.time):''}</div></div>
+          <button class="btn-danger" style="padding:4px 8px" onclick="delItem('events','${e.id}')">✕</button>
+        </div>`;}).join('')}
+        ${selContent.map(c=>`<div class="citem">
+          <div class="ci-icon" style="background:${pColors[c.platform]||'#888'}22;font-size:14px;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${c.platform==='TikTok'?'🎵':c.platform==='Instagram'?'📸':c.platform==='YouTube'?'🎬':'📣'}</div>
+          <div class="ci-info"><div class="ci-t">${esc(c.title)}${c.aiGenerated?` <span style="font-size:9px;color:var(--neon)">✦ AI</span>`:''}</div>
+            <div class="ci-m">${esc(c.platform)}${c.time?' · '+esc(c.time):''}</div></div>
+          <div class="ci-dot" style="cursor:pointer;background:${c.status==='Done'?'var(--neon)':c.status==='Scheduled'?'var(--neon4)':'var(--text3)'}" onclick="cycleStatus('${c.id}')"></div>
+          <button class="btn-danger" style="padding:4px 8px;margin-left:3px" onclick="delItem('content','${c.id}')">✕</button>
+        </div>`).join('')}
+        ${!selContent.length&&!selEvents.length&&!selRollout.length?`<div style="text-align:center;color:var(--text3);font-size:12px;padding:8px 0">Nothing scheduled. Use AI Ideas or + buttons above.</div>`:''}
+      </div>`:`<div style="text-align:center;color:var(--text3);font-size:12px;padding:12px 0 6px">Tap a day to see details & add content</div>`}
+
+      <!-- Upcoming list -->
+      <div class="sec-lbl">Upcoming Posts (${upcoming.length})</div>
+      ${upcoming.length===0?`<div class="empty"><div class="empty-i">📅</div>No posts scheduled.<br>Tap + or use AI Ideas.</div>`:
+      upcoming.slice(0,8).map(c=>`<div class="citem">
+        <div class="ci-icon" style="background:${pColors[c.platform]||'#888'}22">${c.platform==='TikTok'?'🎵':c.platform==='Instagram'?'📸':c.platform==='YouTube'?'🎬':'📣'}</div>
+        <div class="ci-info"><div class="ci-t">${esc(c.title)}${c.aiGenerated?` <span style="font-size:9px;color:var(--neon)">✦ AI</span>`:''}</div><div class="ci-m">${fmtShort(c.date)}${c.time?' · '+esc(c.time):''} · ${esc(c.platform)}</div></div>
+        <div class="ci-dot" style="cursor:pointer;background:${c.status==='Done'?'var(--neon)':c.status==='Scheduled'?'var(--neon4)':'var(--text3)'}" onclick="cycleStatus('${c.id}')"></div>
+        <button class="btn-danger" style="padding:4px 8px;margin-left:3px" onclick="delItem('content','${c.id}')">✕</button>
+      </div>`).join('')}
+    </div>`
+
+    :view==='ai'?`
+    <!-- AI IDEAS VIEW -->
+    <div class="section" style="padding-top:12px">
+      <div class="ai-card">
+        <div class="ai-header">
+          <div class="ai-badge">✦ AI ENGINE</div>
+          <div style="font-size:11px;color:var(--text2);margin-left:auto">Daily content intelligence</div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5">Generate smart content ideas for any day based on your platforms, audience, and active rollout plans.</div>
+        <div class="field dt"><label>Generate ideas for</label><input type="date" id="ai-date" value="${state.aiLastDate||today()}"></div>
+        <button class="btn-sm" style="width:100%;padding:12px;font-size:14px;letter-spacing:2px" onclick="runAIGenerate(document.getElementById('ai-date').value||today())">🤖 GENERATE IDEAS</button>
+      </div>
+
+      ${state.aiGenerating?`<div class="ai-thinking">
+        <div class="ai-thinking-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+        <div style="font-size:12px;color:var(--neon)">Analyzing your calendar & rollout plans…</div>
+      </div>`:''}
+
+      ${state.aiSuggestions.length&&!state.aiGenerating?`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="sec-lbl" style="margin:0">${state.aiSuggestions.length} Ideas for ${fmtShort(state.aiLastDate)}</div>
+        <button class="btn-outline" style="font-size:10px;padding:5px 9px" onclick="addAllSuggestions()">Add All →</button>
+      </div>
+      ${state.aiSuggestions.map(s=>`<div class="ai-sugg ${s.added?'added':''}">
+        <div class="ai-sugg-icon">${s.icon}</div>
+        <div class="ai-sugg-body">
+          <div class="ai-sugg-title">${esc(s.title)}</div>
+          <div class="ai-sugg-desc">${esc(s.desc)}</div>
+          <div class="ai-sugg-meta">
+            <span class="ai-time-badge">⏰ ${esc(s.time)}</span>
+            <span class="ai-platform-badge" style="background:${s.color};color:var(--text)">${esc(s.platform)}</span>
+            ${s.isRollout?`<span class="badge bp">Rollout</span>`:''}
+            ${s.isOptimal?`<span class="badge bg">Peak Time</span>`:''}
+          </div>
+        </div>
+        ${s.added?`<div style="font-size:18px">✓</div>`:`<button class="ai-add-btn" onclick="addSuggestionToCalendar('${s.id}')">＋</button>`}
+      </div>`).join('')}
+
+      <!-- Smart insights -->
+      <div class="sec-lbl" style="margin-top:16px">Platform Best Times</div>
+      <div class="card">
+        ${[['TikTok','#ff0050','7AM · 12PM · 5PM · 9PM'],['Instagram','#e1306c','6AM · 11AM · 2PM · 7PM'],['YouTube','#ff0000','12PM · 3PM · 6PM']].map(([p,c,t])=>`
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:${p==='YouTube'?'0':'10px'}">
+          <div style="width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text);min-width:70px">${p}</div>
+          <div style="font-size:11px;color:var(--text2)">${t}</div>
+        </div>`).join('')}
+      </div>
+      `:''}
+    </div>`
+
+    :`
+    <!-- EVENTS VIEW -->
+    <div class="section" style="padding-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="sec-lbl" style="margin:0">Scheduled Events (${state.events.length})</div>
+        <button class="add-btn" style="width:34px;height:34px;font-size:18px" onclick="openModal('event',null)">＋</button>
+      </div>
+
+      <!-- Event type quick-add -->
+      <div style="margin-bottom:14px">
+        <div class="sec-lbl">Quick Add</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          ${EVENT_TYPES.slice(0,6).map(et=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:10px 12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px" onclick="quickAddEvent('${et.id}')" onmouseover="this.style.borderColor='${et.color}'" onmouseout="this.style.borderColor='rgba(255,255,255,.07)'">
+            <div style="width:28px;height:28px;border-radius:8px;background:${et.bg};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${et.icon}</div>
+            <div><div style="font-size:11px;font-weight:600;color:var(--text)">${et.label}</div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      ${state.events.length===0?`<div class="empty"><div class="empty-i">📌</div>No events yet.<br>Add interviews, shoots, lives & more.</div>`:
+      [...state.events].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{
+        const et=EVENT_TYPES.find(x=>x.id===e.type)||EVENT_TYPES[0];
+        return`<div class="ev-item" style="border-left-color:${et.color}">
+          <div style="width:36px;height:36px;border-radius:10px;background:${et.bg};display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">${et.icon}</div>
+          <div class="ev-info">
+            <div class="ev-title">${esc(e.title)}</div>
+            <div class="ev-meta">${et.label} · ${fmtShort(e.date)}${e.time?' · '+esc(e.time):''}</div>
+            ${et.timing?`<div style="font-size:10px;color:var(--text3);margin-top:3px;line-height:1.4">${esc(et.timing)}</div>`:''}
+          </div>
+          <button class="btn-danger" style="padding:5px 9px" onclick="delItem('events','${e.id}')">✕</button>
+        </div>`;}).join('')}
+    </div>`}
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+// RELEASE
+function renderRelease(){
+  const ar=state.activeRelease?state.releases.find(r=>r.id===state.activeRelease):state.releases[0];
+  const done=ar?.plan.filter(p=>p.done).length||0;
+  const total=ar?.plan.length||0;
+  return`<div class="screen on" id="scr-release">
+    <div class="sh" style="padding-top:18px"><div><div class="sh-t">ROLLOUT</div><div class="sh-s">${state.releases.length} Release${state.releases.length!==1?'s':''}</div></div>
+      <button class="add-btn" onclick="openModal('release',null)">＋</button></div>
+    ${state.releases.length===0?`<div class="empty" style="margin-top:40px"><div class="empty-i">🚀</div>No releases yet.<br>Add a song to auto-generate<br>your 30-day rollout plan.</div>`:''}
+    ${state.releases.length>1?`<div class="section" style="padding-top:12px"><div class="prow">${state.releases.map(r=>`<div class="ppill ${ar?.id===r.id?'on':''}" onclick="setActiveRelease('${r.id}')">🎵 ${esc(r.songName)}</div>`).join('')}</div></div>`:''}
+    ${ar?`<div class="section" style="padding-top:12px">
+      <div style="background:linear-gradient(135deg,rgba(162,89,255,.18),rgba(255,60,172,.1));border:1px solid rgba(162,89,255,.28);border-radius:var(--r);padding:16px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-18px;right:-18px;width:70px;height:70px;background:radial-gradient(circle,rgba(162,89,255,.35),transparent 70%);border-radius:50%"></div>
+        <div style="font-family:var(--fd);font-size:10px;letter-spacing:3px;color:var(--neon5);margin-bottom:2px">ACTIVE ROLLOUT</div>
+        <div style="font-family:var(--fd);font-size:26px;letter-spacing:2px;color:var(--text);margin-bottom:5px">${esc(ar.songName)}</div>
+        <div style="display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap">
+          <span class="badge bp">${esc(ar.type||'Single')}</span>
+          <span class="badge by">${daysUntil(ar.releaseDate)!=null?`${Math.max(0,daysUntil(ar.releaseDate))} days left`:'Released'}</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <div style="flex:1;height:4px;background:var(--bg3);border-radius:99px;overflow:hidden">
+            <div style="height:100%;background:linear-gradient(90deg,var(--neon),var(--neon5));border-radius:99px;width:${total?Math.round(done/total*100):0}%"></div>
+          </div>
+          <span style="font-family:var(--fm);font-size:10px;color:var(--neon)">${done}/${total}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div style="text-align:center;flex:1"><div style="font-family:var(--fd);font-size:22px;color:var(--neon)">${done}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)">Done</div></div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div style="text-align:center;flex:1"><div style="font-family:var(--fd);font-size:22px;color:var(--neon4)">${total-done}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)">Pending</div></div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div style="text-align:center;flex:1"><div style="font-family:var(--fd);font-size:17px;color:var(--neon2)">${fmtShort(ar.releaseDate)}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)">Drop</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-hdr"><div class="sec-lbl" style="margin:0">30-Day Plan</div><button class="btn-danger" onclick="delRelease('${ar.id}')">Delete</button></div>
+      <div class="rt">${ar.plan.map(item=>{
+        const du2=daysUntil(item.date);const isCur=du2===0;const isPast=du2<0;
+        return`<div class="ri ${item.done?'done':''}" style="cursor:pointer" onclick="toggleRI('${ar.id}','${item.id}')">
+          <div class="ri-day" style="color:${item.done?'var(--neon)':isCur?'var(--neon3)':isPast?'var(--text3)':'var(--neon4)'}">${item.day>=0?'D+'+item.day:'D'+item.day}</div>
+          <div class="ri-c"><div class="ri-t" style="color:${item.done?'var(--neon)':isCur?'var(--neon3)':isPast&&!item.done?'var(--text3)':'var(--text)'}">${item.done?'✓ ':''} ${esc(item.task)}</div>
+            <div class="ri-d">${fmtShort(item.date)} · ${esc(item.desc)}</div></div>
+        </div>`;}).join('')}</div>
+    </div>`:''}
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+// VAULT
+function renderVault(){
+  const artBgs=['rgba(0,245,160,.1)','rgba(255,60,172,.1)','rgba(0,200,255,.1)','rgba(255,190,11,.1)','rgba(162,89,255,.1)'];
+  const artEmoji=['🎵','🎤','🎹','🔥','💿','⚡','🌙'];
+  const q=(document.getElementById('vault-srch')?.value||'').toLowerCase();
+  const filtered=state.vault.filter(s=>s.title.toLowerCase().includes(q)||s.producer?.toLowerCase().includes(q));
+  const unreleased=filtered.filter(s=>s.status!=='Released');
+  const released=filtered.filter(s=>s.status==='Released');
+  return`<div class="screen on" id="scr-vault">
+    <div class="sh" style="padding-top:18px"><div><div class="sh-t">VAULT</div><div class="sh-s">${state.vault.length} Songs · ${unreleased.length} Unreleased</div></div>
+      <button class="add-btn" onclick="openModal('vault',null)">＋</button></div>
+    <div class="section" style="padding-top:12px"><div class="field" style="margin-bottom:0"><input type="text" id="vault-srch" placeholder="🔍  Search vault..." oninput="reRender()" autocomplete="off" value="${esc(q)}"></div></div>
+    <div class="section" style="padding-top:12px">
+      <div class="sec-lbl">Unreleased (${unreleased.length})</div>
+      ${unreleased.length===0&&!q?`<div class="empty"><div class="empty-i">🎵</div>Vault is empty.</div>`
+      :unreleased.map((s,i)=>`<div class="vault-c">
+        <div class="vault-art" style="background:${artBgs[i%5]}">${artEmoji[i%7]}</div>
+        <div class="vault-info"><div class="vault-t">${esc(s.title)}</div>
+          <div class="vault-m">${s.producer?'Prod. '+esc(s.producer):''}${s.bpm?' · '+s.bpm+' BPM':''}${s.key?' · '+esc(s.key):''}</div>
+          <div class="vtags">
+            ${s.genre?`<span class="vtag" style="background:rgba(0,245,160,.1);color:var(--neon)">${esc(s.genre)}</span>`:''}
+            ${s.status?`<span class="vtag" style="background:rgba(255,190,11,.1);color:var(--neon4)">${esc(s.status)}</span>`:''}
+            ${s.features?`<span class="vtag" style="background:rgba(162,89,255,.1);color:var(--neon5)">ft. ${esc(s.features)}</span>`:''}
+            ${s.stems?.length?`<span class="stem-badge">🎚️ ${s.stems.length} stem${s.stems.length!==1?'s':''}</span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="btn-outline" style="padding:5px 9px;font-size:10.5px" onclick="openModal('vault','${s.id}')">Edit</button>
+          <button class="btn-danger" onclick="delItem('vault','${s.id}')">✕</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    ${released.length?`<div class="div"></div><div class="section" style="padding-top:0"><div class="sec-lbl">Released (${released.length})</div>
+      ${released.map((s)=>`<div class="vault-c" style="opacity:.8">
+        <div class="vault-art" style="background:rgba(0,200,255,.1)">💿</div>
+        <div class="vault-info"><div class="vault-t">${esc(s.title)}</div>
+          <div class="vault-m">${s.producer?'Prod. '+esc(s.producer):''}${s.bpm?' · '+s.bpm+' BPM':''}</div>
+          <div class="vtags"><span class="vtag" style="background:rgba(0,245,160,.1);color:var(--neon)">Released ✓</span>
+            ${s.genre?`<span class="vtag" style="background:rgba(0,200,255,.1);color:var(--neon2)">${esc(s.genre)}</span>`:''}
+            ${s.stems?.length?`<span class="stem-badge">🎚️ ${s.stems.length}</span>`:''}
+          </div>
+        </div>
+        <button class="btn-danger" onclick="delItem('vault','${s.id}')">✕</button>
+      </div>`).join('')}
+    </div>`:''}
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+// GOALS
+function renderGoals(){
+  const mGoals=state.goals.filter(g=>g.month===today().slice(0,7));
+  const gCols=['var(--neon)','var(--neon2)','var(--neon5)','var(--neon4)','var(--neon3)'];
+  const tab=state.goalsTab;
+  const cities=[{name:'Atlanta, GA 🇺🇸',val:24200,c:'linear-gradient(90deg,var(--neon3),var(--neon))'},{name:'Houston, TX 🇺🇸',val:18700,c:'linear-gradient(90deg,var(--neon2),var(--neon5))'},{name:'Chicago, IL 🇺🇸',val:12400,c:'linear-gradient(90deg,var(--neon5),var(--neon3))'},{name:'London, UK 🇬🇧',val:8900,c:'linear-gradient(90deg,var(--neon4),var(--neon2))'},{name:'Toronto 🇨🇦',val:6100,c:'linear-gradient(90deg,var(--neon),var(--neon2))'}];
+  return`<div class="screen on" id="scr-goals">
+    <div class="sh" style="padding-top:18px"><div><div class="sh-t">${tab==='goals'?'GOALS':'HEAT MAP'}</div><div class="sh-s">${tab==='goals'?mGoals.length+' Goals':'Top Fan Cities'}</div></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn-outline" style="padding:7px 10px;font-size:11px;${tab==='map'?'border-color:var(--neon2);color:var(--neon2)':''}" onclick="setGoalsTab('map')">🌍</button>
+        ${tab==='goals'?`<button class="add-btn" onclick="openModal('goal',null)">＋</button>`:`<button class="btn-outline" style="padding:7px 10px;font-size:11px" onclick="setGoalsTab('goals')">🎯</button>`}
+      </div>
+    </div>
+    ${tab==='map'?`<div class="section" style="padding-top:12px">
+      <div class="wmap"><div class="wmap-grid"></div>
+        <div class="mdot" style="width:16px;height:16px;background:var(--neon3);top:44%;left:26%;box-shadow:0 0 10px var(--neon3)"></div>
+        <div class="mdot" style="width:11px;height:11px;background:var(--neon);top:50%;left:23%;box-shadow:0 0 7px var(--neon);animation-delay:.5s"></div>
+        <div class="mdot" style="width:10px;height:10px;background:var(--neon2);top:42%;left:20%;box-shadow:0 0 6px var(--neon2);animation-delay:1s"></div>
+        <div class="mdot" style="width:8px;height:8px;background:var(--neon2);top:36%;left:48%;box-shadow:0 0 5px var(--neon2);animation-delay:1.5s"></div>
+        <div class="mdot" style="width:7px;height:7px;background:var(--neon4);top:50%;left:77%;box-shadow:0 0 4px var(--neon4);animation-delay:2s"></div>
+        <div style="position:absolute;bottom:7px;left:11px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)">Fan Distribution</div>
+      </div>
+      <div class="card">${cities.map((c,i)=>`<div class="hc-item" style="${i===4?'margin-bottom:0':''}">
+        <div class="hc-rank">0${i+1}</div>
+        <div class="hc-info"><div class="hc-city">${c.name}</div><div class="hc-bar"><div class="hc-fill" style="width:${Math.round(c.val/24200*100)}%;background:${c.c}"></div></div></div>
+        <div class="hc-num" style="color:${gCols[i]}">${(c.val/1000).toFixed(1)}K</div>
+      </div>`).join('')}</div>
+    </div>`:`<div class="section" style="padding-top:12px">
+      ${mGoals.length===0?`<div class="empty"><div class="empty-i">🎯</div>No goals yet.<br>Tap + to set monthly targets.</div>`
+      :mGoals.map((g,i)=>{const pct=Math.min(100,Math.round(((+g.current||0)/(+g.target||1))*100));const col=gCols[i%5];return`
+      <div class="card" style="margin-bottom:9px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div><div style="font-size:18px;margin-bottom:1px">${esc(g.emoji||'🎯')}</div><div style="font-size:13px;font-weight:600;color:var(--text)">${esc(g.name)}</div></div>
+          <div style="text-align:right"><div style="font-family:var(--fm);font-size:16px;font-weight:700;color:${col}">${g.current||0}<span style="font-size:11px;color:var(--text3)"> / ${g.target}</span></div>
+            <div style="font-size:9.5px;color:${pct>=100?'var(--neon)':'var(--text3)'};font-weight:600">${pct}%${pct>=100?' 🎉':''}</div>
+          </div>
+        </div>
+        <div class="gbar" style="margin-bottom:10px"><div class="gfill" style="width:${pct}%;background:${col}"></div></div>
+        <div style="display:flex;gap:7px">
+          <button class="btn-outline" style="flex:1;padding:7px;font-size:11px" onclick="incrGoal('${g.id}')">+1 Progress</button>
+          <button class="btn-outline" style="padding:7px 11px;font-size:11px" onclick="openModal('goal','${g.id}')">Edit</button>
+          <button class="btn-danger" style="padding:7px 11px" onclick="delItem('goals','${g.id}')">✕</button>
+        </div>
+      </div>`;}).join('')}
+    </div>`}
+    <div style="height:16px"></div>
+  </div>`;
+}
+
+// ══ MODALS HTML ════════════════════════════════════════
+function renderModals(){
+  return`
+  <!-- SHOW MODAL -->
+  <div class="modal-wrap" id="modal-show">
+    <div class="modal-hdr"><div class="modal-title" id="ms-title">LOG A SHOW</div><button class="close-btn" onclick="closeModal('show')">✕ Close</button></div>
+    <div class="modal-sub">Track your gig details and money</div>
+    <div class="field"><label>Venue Name *</label><input type="text" id="sf-venue" placeholder="Club Onyx, The Masquerade..." autocomplete="off"></div>
+    <div class="field"><label>City &amp; State</label><input type="text" id="sf-city" placeholder="Atlanta, GA" autocomplete="off"></div>
+    <div class="field-row">
+      <div class="field dt"><label>Show Date *</label><input type="date" id="sf-date"></div>
+      <div class="field dt"><label>Start Time</label><input type="time" id="sf-time"></div>
+    </div>
+    <div class="field"><label>Promoter Handle</label><input type="text" id="sf-prom" placeholder="@promoter" autocomplete="off"></div>
+    <div class="field-row">
+      <div class="field"><label>Guarantee ($)</label><input type="number" id="sf-guar" placeholder="800"></div>
+      <div class="field"><label>Deposit ($)</label><input type="number" id="sf-dep" placeholder="400"></div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="sf-dpaid" style="width:16px;height:16px;accent-color:var(--neon);flex-shrink:0">
+      <label for="sf-dpaid" style="font-size:12px;color:var(--text);cursor:pointer;text-transform:none;letter-spacing:0">Deposit Already Paid</label>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Merch ($)</label><input type="number" id="sf-merch" placeholder="0"></div>
+      <div class="field"><label>Travel ($)</label><input type="number" id="sf-trav" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea id="sf-notes" placeholder="Promoter email, load-in time..."></textarea></div>
+    <input type="hidden" id="sf-id">
+    <div class="form-actions"><button class="btn-sm" onclick="saveShow()">SAVE SHOW</button><button class="btn-outline" onclick="closeModal('show')">Cancel</button></div>
+  </div>
+
+  <!-- CONTENT MODAL -->
+  <div class="modal-wrap" id="modal-content">
+    <div class="modal-hdr"><div class="modal-title">SCHEDULE POST</div><button class="close-btn" onclick="closeModal('content')">✕ Close</button></div>
+    <div class="modal-sub">Plan your content calendar</div>
+    <div class="field"><label>Post Title *</label><input type="text" id="cf-title" placeholder="Dark Matter snippet #2..." autocomplete="off"></div>
+    <div class="field-row">
+      <div class="field"><label>Platform *</label><select id="cf-plat"><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>Promo</option><option>Studio Clip</option><option>All Platforms</option></select></div>
+      <div class="field"><label>Type</label><select id="cf-type"><option>Post</option><option>Reel</option><option>Story</option><option>Video</option><option>BTS</option><option>Snippet</option><option>Promo</option><option>Live</option></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field dt"><label>Date *</label><input type="date" id="cf-date"></div>
+      <div class="field dt"><label>Time</label><input type="time" id="cf-time"></div>
+    </div>
+    <div class="field"><label>Status</label><select id="cf-status"><option>Planned</option><option>Scheduled</option><option>Done</option></select></div>
+    <div class="field"><label>Notes / Caption Ideas</label><textarea id="cf-notes" placeholder="Hashtags, hooks, caption..."></textarea></div>
+    <input type="hidden" id="cf-id">
+    <div class="form-actions"><button class="btn-sm" onclick="saveContent()">SCHEDULE</button><button class="btn-outline" onclick="closeModal('content')">Cancel</button></div>
+  </div>
+
+  <!-- EVENT MODAL -->
+  <div class="modal-wrap" id="modal-event">
+    <div class="modal-hdr"><div class="modal-title" id="mev-title">ADD EVENT</div><button class="close-btn" onclick="closeModal('event')">✕ Close</button></div>
+    <div class="modal-sub">Track activities: shoots, interviews, lives & more</div>
+    <div class="field"><label>Event Title *</label><input type="text" id="ev-title" placeholder="Interview with Hot 107.9..." autocomplete="off"></div>
+    <div class="field"><label>Event Type *</label>
+      <select id="ev-type" onchange="updateEventTiming()">
+        ${EVENT_TYPES.map(et=>`<option value="${et.id}">${et.icon} ${et.label}</option>`).join('')}
+      </select>
+    </div>
+    <div id="ev-timing-tip" style="background:rgba(162,89,255,.07);border:1px solid rgba(162,89,255,.18);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--neon5);line-height:1.5"></div>
+    <div class="field-row">
+      <div class="field dt"><label>Date *</label><input type="date" id="ev-date"></div>
+      <div class="field dt"><label>Time</label><input type="time" id="ev-time"></div>
+    </div>
+    <div class="field"><label>Location / Platform</label><input type="text" id="ev-loc" placeholder="Address or Instagram Live..." autocomplete="off"></div>
+    <div class="field"><label>Notes</label><textarea id="ev-notes" placeholder="Contact info, prep notes..."></textarea></div>
+    <input type="hidden" id="ev-id">
+    <div class="form-actions"><button class="btn-sm" onclick="saveEvent()">SAVE EVENT</button><button class="btn-outline" onclick="closeModal('event')">Cancel</button></div>
+  </div>
+
+  <!-- RELEASE MODAL -->
+  <div class="modal-wrap" id="modal-release">
+    <div class="modal-hdr"><div class="modal-title">NEW RELEASE</div><button class="close-btn" onclick="closeModal('release')">✕ Close</button></div>
+    <div class="modal-sub">Auto-generate your 30-day rollout plan</div>
+    <div class="field"><label>Song / Project Name *</label><input type="text" id="rf-name" placeholder="Dark Matter..." autocomplete="off"></div>
+    <div class="field dt"><label>Release Date *</label><input type="date" id="rf-date"></div>
+    <div class="field-row">
+      <div class="field"><label>Type</label><select id="rf-type"><option>Single</option><option>EP</option><option>Album</option><option>Mixtape</option><option>Collab</option></select></div>
+      <div class="field"><label>Label / Distro</label><input type="text" id="rf-label" placeholder="DistroKid..." autocomplete="off"></div>
+    </div>
+    <div style="background:rgba(0,245,160,.05);border:1px solid rgba(0,245,160,.14);border-radius:11px;padding:11px 13px;margin-bottom:14px">
+      <div style="font-size:11px;color:var(--neon);font-weight:600;margin-bottom:3px">✦ Auto-Generates 15-Step Plan + Calendar Integration</div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.5">All rollout dates will appear layered on your content calendar automatically.</div>
+    </div>
+    <div class="form-actions"><button class="btn-sm" onclick="saveRelease()">GENERATE PLAN</button><button class="btn-outline" onclick="closeModal('release')">Cancel</button></div>
+  </div>
+
+  <!-- VAULT MODAL -->
+  <div class="modal-wrap" id="modal-vault">
+    <div class="modal-hdr"><div class="modal-title" id="mv-title">ADD TO VAULT</div><button class="close-btn" onclick="closeModal('vault')">✕ Close</button></div>
+    <div class="modal-sub">Log a studio session and attach stems</div>
+    <div class="field"><label>Song Title *</label><input type="text" id="vf-title" placeholder="Dark Matter..." autocomplete="off"></div>
+    <div class="field-row">
+      <div class="field"><label>Producer</label><input type="text" id="vf-prod" placeholder="Metro Boomin..." autocomplete="off"></div>
+      <div class="field"><label>Genre</label><input type="text" id="vf-genre" placeholder="Trap, R&B..." autocomplete="off"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>BPM</label><input type="number" id="vf-bpm" placeholder="142"></div>
+      <div class="field"><label>Key</label><input type="text" id="vf-key" placeholder="C#m..." autocomplete="off"></div>
+    </div>
+    <div class="field"><label>Featured Artists</label><input type="text" id="vf-feat" placeholder="Lil Wayne..." autocomplete="off"></div>
+    <div class="field"><label>Status</label><select id="vf-status"><option>Unreleased</option><option>Mixing</option><option>Mastering</option><option>Scheduled</option><option>Released</option></select></div>
+    <div class="field"><label>Session Notes</label><textarea id="vf-notes" placeholder="Hook needs work..."></textarea></div>
+    <input type="hidden" id="vf-id">
+    <div style="height:1px;background:var(--border);margin:4px 0 14px"></div>
+    <div class="sec-lbl">STEM FILES</div>
+    <div class="stem-drop" id="stem-dz" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleStemDrop(event)">
+      <!-- Individual files -->
+      <input type="file" id="stem-inp" multiple accept=".wav,.mp3,.aiff,.aif,.flac,.mid,.midi,.zip,.rar,.aac,.ogg,.stem" style="display:none" onchange="handleStemInput(this)">
+      <!-- Folder / directory upload -->
+      <input type="file" id="stem-folder-inp" multiple webkitdirectory mozdirectory directory style="display:none" onchange="handleStemFolderInput(this)">
+      <div style="font-size:24px;margin-bottom:6px">🎚️</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px">Drop stems or tap to browse</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:10px">Add individual files or upload an entire stems folder</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button type="button" onclick="event.stopPropagation();document.getElementById('stem-inp').click()" style="padding:7px 14px;background:rgba(0,200,255,.12);border:1px solid rgba(0,200,255,.3);border-radius:9px;font-size:11px;font-weight:600;color:var(--neon2);cursor:pointer;">📄 Add Files</button>
+        <button type="button" onclick="event.stopPropagation();document.getElementById('stem-folder-inp').click()" style="padding:7px 14px;background:rgba(0,245,160,.1);border:1px solid rgba(0,245,160,.28);border-radius:9px;font-size:11px;font-weight:600;color:var(--neon);cursor:pointer;">📁 Upload Folder</button>
+      </div>
+      <div class="stem-types" style="margin-top:8px"><span class="stem-type">WAV</span><span class="stem-type">MP3</span><span class="stem-type">AIFF</span><span class="stem-type">FLAC</span><span class="stem-type">MIDI</span><span class="stem-type">ZIP</span></div>
+    </div>
+    <div class="stem-list" id="stem-list"></div>
+    <div class="form-actions" style="margin-top:12px"><button class="btn-sm" onclick="saveVault()">ADD TO VAULT</button><button class="btn-outline" onclick="closeModal('vault')">Cancel</button></div>
+  </div>
+
+  <!-- GOAL MODAL -->
+  <div class="modal-wrap" id="modal-goal">
+    <div class="modal-hdr"><div class="modal-title">SET A GOAL</div><button class="close-btn" onclick="closeModal('goal')">✕ Close</button></div>
+    <div class="modal-sub">Track what matters this month</div>
+    <div class="field-row">
+      <div class="field" style="flex:0 0 68px"><label>Emoji</label><input type="text" id="gf-emoji" placeholder="🎯" style="text-align:center;font-size:18px" maxlength="2"></div>
+      <div class="field"><label>Goal Name *</label><input type="text" id="gf-name" placeholder="Followers Gained..." autocomplete="off"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Target *</label><input type="number" id="gf-target" placeholder="2000"></div>
+      <div class="field"><label>Current</label><input type="number" id="gf-cur" placeholder="0"></div>
+    </div>
+    <div class="field dt"><label>Month</label><input type="month" id="gf-month"></div>
+    <input type="hidden" id="gf-id">
+    <div class="form-actions"><button class="btn-sm" onclick="saveGoal()">SET GOAL</button><button class="btn-outline" onclick="closeModal('goal')">Cancel</button></div>
+  </div>
+
+  <!-- EMAIL REPORT MODAL -->
+  <div class="email-modal" id="modal-email">
+    <div class="modal-hdr"><div class="modal-title">📊 EARNINGS REPORT</div><button class="close-btn" onclick="closeModal('email')">✕ Close</button></div>
+    <div class="modal-sub">Monthly show earnings summary</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      ${[-1,0].map(offset=>{const d=new Date();d.setMonth(d.getMonth()+offset);const yr2=d.getFullYear();const mo2=d.getMonth();const lbl=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});return`<button class="btn-outline" style="flex:1;font-size:11px;padding:8px" onclick="showReport(${yr2},${mo2})">${lbl}</button>`;}).join('')}
+    </div>
+    <div id="report-content"></div>
+    <div style="height:1px;background:var(--border);margin:16px 0"></div>
+    <div class="sec-lbl">EMAIL SETTINGS</div>
+    <div class="field"><label>Your Email</label><input type="email" id="email-addr" placeholder="artist@gmail.com" value="${esc(state.emailSettings?.email||'')}"></div>
+    <div class="field" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="auto-email" style="width:16px;height:16px;accent-color:var(--neon)" ${state.emailSettings?.autoSend?'checked':''}>
+      <label for="auto-email" style="font-size:12px;color:var(--text);cursor:pointer;text-transform:none;letter-spacing:0">Send monthly report automatically on the 1st</label>
+    </div>
+    <button class="btn-sm" style="margin-top:6px" onclick="saveEmailSettings()">Save Email Settings</button>
+    <div style="height:8px"></div>
+    <button class="btn-outline" style="width:100%;padding:12px;font-size:13px" onclick="sendReportNow()">📧 Send Report Now (Simulated)</button>
+  </div>
+  `;
+}
+
+// ══ PAYWALL ════════════════════════════════════════════
+function renderPaywall(){
+  return`<div class="paywall" id="scr-paywall">
+    <div class="pw-bg"></div><div class="pw-grid"></div>
+    <div style="position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(162,89,255,.12),transparent 70%);top:-70px;right:-50px;pointer-events:none"></div>
+    <div class="pw-inner">
+      <div class="pw-logo">MOTION</div>
+      <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:24px">Unlock Your Full Career</div>
+      <div style="width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,rgba(162,89,255,.2),rgba(255,60,172,.1));border:1px solid rgba(162,89,255,.3);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:14px">🔒</div>
+      <div style="font-family:var(--fd);font-size:26px;letter-spacing:2px;color:var(--text);margin-bottom:5px">GO PRO</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:22px">You've hit the free plan limit.<br>Upgrade for unlimited access.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+        ${[['🎤','Unlimited Shows & Bookings'],['🎵','Unlimited Vault Songs & Stems'],['🚀','Unlimited Release Rollouts'],['🤖','AI Content Ideas — Daily'],['📅','Unlimited Content Scheduling'],['📊','Monthly Earnings Reports'],['📌','Event Tracking & Reminders']].map(([i,t])=>`<div style="display:flex;align-items:center;gap:9px;font-size:12px;color:var(--text2)"><span style="font-size:14px">${i}</span>${t}</div>`).join('')}
+      </div>
+      <div class="plan plan-free" onclick="selectPlan('free')"><div class="plan-name">FREE</div>
+        <div class="plan-amount" style="color:var(--text2)">$0<span style="font-size:12px;color:var(--text3)">/forever</span></div>
+        <div class="plan-perk" style="margin-top:5px">✓ 3 shows, 5 songs, 10 posts, 1 rollout</div>
+        <div class="plan-perk" style="color:var(--text3)">✗ No AI engine, analytics, or reports</div>
+      </div>
+      <div class="plan plan-monthly" onclick="selectPlan('monthly')">
+        <div class="plan-badge" style="background:rgba(0,245,160,.15);color:var(--neon)">POPULAR</div>
+        <div class="plan-name" style="color:var(--neon)">PRO MONTHLY</div>
+        <div class="plan-amount" style="color:var(--neon)">$9<span style="font-size:12px;color:var(--text2)">/month</span></div>
+        <div class="plan-perk">✓ Unlimited everything + AI Engine</div>
+        <div class="plan-perk">✓ Fan analytics + Earnings reports</div>
+      </div>
+      <div class="plan plan-yearly" onclick="selectPlan('yearly')">
+        <div class="plan-badge" style="background:rgba(162,89,255,.2);color:var(--neon5)">BEST VALUE</div>
+        <div class="plan-name" style="color:var(--neon5)">PRO YEARLY</div>
+        <div class="plan-amount" style="color:var(--neon5)">$79<span style="font-size:12px;color:var(--text2)">/year</span></div>
+        <div style="font-size:11px;color:var(--neon);margin-bottom:6px">Save $29/yr · Only $6.58/mo</div>
+        <div class="plan-perk">✓ Everything in Monthly + 2 months free</div>
+        <div class="plan-perk">✓ Early access to new features</div>
+      </div>
+      <button class="btn-sm" style="width:100%;padding:14px;font-size:17px;letter-spacing:3px;border-radius:13px;margin-top:4px" onclick="upgradePlan()">UNLOCK MOTION PRO</button>
+      <div style="text-align:center;font-size:12px;color:var(--text3);cursor:pointer;padding:10px;margin-top:4px" onclick="closePW()">Continue with free plan →</div>
+    </div>
+  </div>`;
+}
+
+let _pwCb=null,_selPlan='monthly';
+function showPaywall(cb){_pwCb=cb;document.getElementById('scr-paywall')?.classList.add('on');}
+function closePW(){document.getElementById('scr-paywall')?.classList.remove('on');_pwCb=null;}
+function selectPlan(p){_selPlan=p;document.querySelectorAll('.plan').forEach(el=>el.classList.remove('selected'));document.querySelector('.plan-'+p)?.classList.add('selected');}
+function upgradePlan(){state.plan=_selPlan;persist();toast('Plan upgraded! 🎉','var(--neon5)');closePW();if(_pwCb){_pwCb();_pwCb=null;}reRender();}
+
+// ══ MODAL OPEN/CLOSE ═══════════════════════════════════
+function openModal(type,id){
+  if(!id&&type!=='show'&&atLimit(type==='vault'?'vault':type==='release'?'releases':type==='goal'?'goals':type==='content'?'content':type==='event'?'events':'shows')){showPaywall(()=>openModal(type,id));return;}
+  closeAllModals();
+  const el=document.getElementById('modal-'+type);if(!el)return;
+  el.classList.add('on');
+  if(type==='show'){
+    const s=id?state.shows.find(x=>x.id===id):null;
+    document.getElementById('ms-title').textContent=id?'EDIT SHOW':'LOG A SHOW';
+    document.getElementById('sf-id').value=id||'';
+    ['venue','city','date','time','prom','guar','dep','merch','trav','notes'].forEach(k=>{const el2=document.getElementById('sf-'+k);if(el2)el2.value=s?.[k==='prom'?'promoter':k==='guar'?'guarantee':k==='dep'?'deposit':k==='trav'?'travel':k]||'';});
+    document.getElementById('sf-dpaid').checked=!!(s?.depositPaid);
+    setTimeout(()=>document.getElementById('sf-venue')?.focus(),80);
+  }
+  if(type==='content'){
+    const c=id?state.content.find(x=>x.id===id):null;
+    document.getElementById('cf-id').value=id||'';
+    document.getElementById('cf-title').value=c?.title||'';
+    document.getElementById('cf-plat').value=c?.platform||'TikTok';
+    document.getElementById('cf-type').value=c?.type||'Post';
+    document.getElementById('cf-date').value=c?.date||'';
+    document.getElementById('cf-time').value=c?.time||'';
+    document.getElementById('cf-status').value=c?.status||'Planned';
+    document.getElementById('cf-notes').value=c?.notes||'';
+    setTimeout(()=>document.getElementById('cf-title')?.focus(),80);
+  }
+  if(type==='event'){
+    const e=id?state.events.find(x=>x.id===id):null;
+    document.getElementById('mev-title').textContent=id?'EDIT EVENT':'ADD EVENT';
+    document.getElementById('ev-id').value=id||'';
+    document.getElementById('ev-title').value=e?.title||'';
+    document.getElementById('ev-type').value=e?.type||'interview';
+    document.getElementById('ev-date').value=e?.date||'';
+    document.getElementById('ev-time').value=e?.time||'';
+    document.getElementById('ev-loc').value=e?.location||'';
+    document.getElementById('ev-notes').value=e?.notes||'';
+    updateEventTiming();
+    setTimeout(()=>document.getElementById('ev-title')?.focus(),80);
+  }
+  if(type==='vault'){
+    const v=id?state.vault.find(x=>x.id===id):null;
+    document.getElementById('mv-title').textContent=id?'EDIT SONG':'ADD TO VAULT';
+    document.getElementById('vf-id').value=id||'';
+    document.getElementById('vf-title').value=v?.title||'';
+    document.getElementById('vf-prod').value=v?.producer||'';
+    document.getElementById('vf-genre').value=v?.genre||'';
+    document.getElementById('vf-bpm').value=v?.bpm||'';
+    document.getElementById('vf-key').value=v?.key||'';
+    document.getElementById('vf-feat').value=v?.features||'';
+    document.getElementById('vf-status').value=v?.status||'Unreleased';
+    document.getElementById('vf-notes').value=v?.notes||'';
+    state.stemFiles=v?.stems?[...v.stems]:[];
+    renderStemList();
+    setTimeout(()=>document.getElementById('vf-title')?.focus(),80);
+  }
+  if(type==='goal'){
+    const g=id?state.goals.find(x=>x.id===id):null;
+    document.getElementById('gf-id').value=id||'';
+    document.getElementById('gf-emoji').value=g?.emoji||'';
+    document.getElementById('gf-name').value=g?.name||'';
+    document.getElementById('gf-target').value=g?.target||'';
+    document.getElementById('gf-cur').value=g?.current||'0';
+    document.getElementById('gf-month').value=g?.month||today().slice(0,7);
+    setTimeout(()=>document.getElementById('gf-name')?.focus(),80);
+  }
+}
+function openModalForDay(type,date){
+  openModal(type,null);
+  setTimeout(()=>{
+    if(type==='content'&&document.getElementById('cf-date'))document.getElementById('cf-date').value=date;
+    if(type==='event'&&document.getElementById('ev-date'))document.getElementById('ev-date').value=date;
+  },120);
+}
+function closeModal(t){document.getElementById('modal-'+t)?.classList.remove('on');}
+function closeAllModals(){['show','content','event','release','vault','goal','email'].forEach(t=>closeModal(t));}
+
+function updateEventTiming(){
+  const v=document.getElementById('ev-type')?.value;
+  const et=EVENT_TYPES.find(x=>x.id===v);
+  const tip=document.getElementById('ev-timing-tip');
+  if(tip&&et)tip.textContent='💡 '+et.timing;
+}
+
+// ══ SAVE HANDLERS ══════════════════════════════════════
+function saveShow(){
+  const id=document.getElementById('sf-id').value;
+  const venue=document.getElementById('sf-venue').value.trim();
+  const date=document.getElementById('sf-date').value;
+  if(!venue||!date){alert('Venue and date required.');return;}
+  const entry={id:id||uid(),venue,city:document.getElementById('sf-city').value,date,time:document.getElementById('sf-time').value,promoter:document.getElementById('sf-prom').value,guarantee:document.getElementById('sf-guar').value,deposit:document.getElementById('sf-dep').value,depositPaid:document.getElementById('sf-dpaid').checked,merch:document.getElementById('sf-merch').value,travel:document.getElementById('sf-trav').value,notes:document.getElementById('sf-notes').value};
+  if(id)state.shows=state.shows.map(s=>s.id===id?entry:s);else state.shows=[...state.shows,entry];
+  persist();closeModal('show');toast(id?'Show updated!':'Show added!');reRender();
+}
+function saveContent(){
+  const id=document.getElementById('cf-id').value;
+  const title=document.getElementById('cf-title').value.trim();
+  const date=document.getElementById('cf-date').value;
+  if(!title||!date){alert('Title and date required.');return;}
+  const entry={id:id||uid(),title,platform:document.getElementById('cf-plat').value,type:document.getElementById('cf-type').value,date,time:document.getElementById('cf-time').value,status:document.getElementById('cf-status').value,notes:document.getElementById('cf-notes').value};
+  if(id)state.content=state.content.map(c=>c.id===id?entry:c);else state.content=[...state.content,entry];
+  persist();closeModal('content');toast(id?'Post updated!':'Post scheduled!');reRender();
+}
+function saveEvent(){
+  const id=document.getElementById('ev-id').value;
+  const title=document.getElementById('ev-title').value.trim();
+  const date=document.getElementById('ev-date').value;
+  if(!title||!date){alert('Title and date required.');return;}
+  const entry={id:id||uid(),title,type:document.getElementById('ev-type').value,date,time:document.getElementById('ev-time').value,location:document.getElementById('ev-loc').value,notes:document.getElementById('ev-notes').value};
+  if(id)state.events=state.events.map(e=>e.id===id?entry:e);else state.events=[...state.events,entry];
+  persist();closeModal('event');toast(id?'Event updated!':'Event added!');reRender();
+}
+function saveRelease(){
+  const name=document.getElementById('rf-name').value.trim();
+  const date=document.getElementById('rf-date').value;
+  if(!name||!date){alert('Name and date required.');return;}
+  const entry={id:uid(),songName:name,releaseDate:date,type:document.getElementById('rf-type').value,label:document.getElementById('rf-label').value,plan:genRollout(name,date)};
+  state.releases=[...state.releases,entry];state.activeRelease=entry.id;
+  persist();closeModal('release');toast('30-day plan generated! 🚀');reRender();
+}
+function saveVault(){
+  const id=document.getElementById('vf-id').value;
+  const title=document.getElementById('vf-title').value.trim();
+  if(!title){alert('Song title required.');return;}
+  const entry={id:id||uid(),title,producer:document.getElementById('vf-prod').value,genre:document.getElementById('vf-genre').value,bpm:document.getElementById('vf-bpm').value,key:document.getElementById('vf-key').value,features:document.getElementById('vf-feat').value,status:document.getElementById('vf-status').value,notes:document.getElementById('vf-notes').value,stems:[...state.stemFiles]};
+  if(id)state.vault=state.vault.map(v=>v.id===id?entry:v);else state.vault=[...state.vault,entry];
+  state.stemFiles=[];persist();closeModal('vault');toast(id?'Song updated!':'Song added to vault!');reRender();
+}
+function saveGoal(){
+  const id=document.getElementById('gf-id').value;
+  const name=document.getElementById('gf-name').value.trim();
+  const target=document.getElementById('gf-target').value;
+  if(!name||!target){alert('Name and target required.');return;}
+  const entry={id:id||uid(),emoji:document.getElementById('gf-emoji').value||'🎯',name,target,current:document.getElementById('gf-cur').value||'0',month:document.getElementById('gf-month').value||today().slice(0,7)};
+  if(id)state.goals=state.goals.map(g=>g.id===id?entry:g);else state.goals=[...state.goals,entry];
+  persist();closeModal('goal');toast(id?'Goal updated!':'Goal set!');reRender();
+}
+
+// ══ EMAIL REPORT ═══════════════════════════════════════
+function openEmailReport(){closeAllModals();document.getElementById('modal-email').classList.add('on');showReport(new Date().getFullYear(),new Date().getMonth());}
+function showReport(yr,mo){
+  const r=buildMonthlyReport(yr,mo);
+  const el=document.getElementById('report-content');if(!el)return;
+  el.innerHTML=`<div class="report-card">
+    <div class="report-title">${esc(r.monthName)}</div>
+    <div class="report-month">EARNINGS SUMMARY</div>
+    <div class="report-total">${fmt$(r.net)}</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Total Net Earnings</div>
+    ${[['Show Guarantee','var(--neon)',r.earnings],['Merch Revenue','var(--neon4)',r.merch],['Travel Expenses','var(--red)',-r.travel],['Shows Played','var(--neon2)',r.shows+' shows'],['Content Posted','var(--neon5)',r.contentPosted+' / '+r.contentPlanned],].map(([l,c,v])=>`<div class="report-row"><div class="report-label">${l}</div><div class="report-val" style="color:${c}">${typeof v==='string'?v:fmt$(v)}</div></div>`).join('')}
+  </div>
+  ${r.shows===0?`<div style="text-align:center;color:var(--text3);font-size:12px;padding:8px">No shows logged for this month yet.</div>`:''}`;
+}
+function saveEmailSettings(){
+  const email=document.getElementById('email-addr')?.value.trim();
+  const auto=document.getElementById('auto-email')?.checked;
+  state.emailSettings={email,autoSend:auto};
+  S.set('m_email',state.emailSettings);
+  toast('Email settings saved!');
+}
+function sendReportNow(){
+  const email=document.getElementById('email-addr')?.value.trim();
+  if(!email){alert('Please enter your email address first.');return;}
+  toast(`Report sent to ${email} ✓`);
+}
+
+// ══ ACTIONS ═══════════════════════════════════════════
+// ── Custom delete confirmation (replaces broken confirm() on mobile) ──────────
+let _delPending = null;
+function delItem(key, id) {
+  const labels = {shows:'show',vault:'song',content:'post',events:'event',goals:'goal',releases:'rollout'};
+  _delPending = () => {
+    state[key] = state[key].filter(x => x.id !== id);
+    persist(); toast('Deleted.','var(--red)'); closeDelModal(); reRender();
+  };
+  showDelModal('Delete this ' + (labels[key]||'item') + '?', 'This cannot be undone.');
+}
+function delRelease(id) {
+  _delPending = () => {
+    state.releases = state.releases.filter(r => r.id !== id);
+    if(state.activeRelease === id) state.activeRelease = null;
+    persist(); toast('Rollout deleted.','var(--red)'); closeDelModal(); reRender();
+  };
+  showDelModal('Delete this rollout?', 'The 30-day plan and all tasks will be removed.');
+}
+function showDelModal(title, sub) {
+  let el = document.getElementById('del-modal');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'del-modal';
+    el.style.cssText = 'position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(7,9,14,.85);backdrop-filter:blur(8px);padding:24px;';
+    el.innerHTML = `<div style="background:#131825;border:1px solid rgba(255,77,109,.3);border-radius:20px;padding:24px;width:100%;max-width:320px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+      <div style="font-size:22px;margin-bottom:8px">🗑️</div>
+      <div id="del-title" style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#eef0f7;margin-bottom:4px"></div>
+      <div id="del-sub" style="font-size:12px;color:#8a9ab5;margin-bottom:20px;line-height:1.5"></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="closeDelModal()" style="flex:1;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:11px;font-size:13px;font-weight:600;color:#8a9ab5;cursor:pointer;">Keep It</button>
+        <button id="del-confirm-btn" onclick="confirmDel()" style="flex:1;padding:12px;background:rgba(255,77,109,.15);border:1px solid rgba(255,77,109,.35);border-radius:11px;font-size:13px;font-weight:700;color:#ff4d6d;cursor:pointer;">Yes, Delete</button>
+      </div>
+    </div>`;
+    document.querySelector('.phone')?.appendChild(el);
+  }
+  document.getElementById('del-title').textContent = title;
+  document.getElementById('del-sub').textContent = sub;
+  el.style.display = 'flex';
+}
+function closeDelModal() {
+  const el = document.getElementById('del-modal');
+  if(el) el.style.display = 'none';
+  _delPending = null;
+}
+function confirmDel() {
+  if(_delPending) _delPending();
+}
+function toggleRI(rid,pid){state.releases=state.releases.map(r=>r.id!==rid?r:{...r,plan:r.plan.map(p=>p.id!==pid?p:{...p,done:!p.done})});persist();reRender();}
+function cycleStatus(id){const c=['Planned','Scheduled','Done'];state.content=state.content.map(x=>x.id!==id?x:{...x,status:c[(c.indexOf(x.status)+1)%c.length]});persist();reRender();}
+function incrGoal(id){state.goals=state.goals.map(g=>g.id!==id?g:{...g,current:String(Math.min(+g.target,+(g.current||0)+1))});persist();reRender();}
+function nav(t){state.tab=t;S.set('m_tab',t);reRender();}
+function setContentFilter(f){state.contentFilter=f;reRender();}
+function setGoalsTab(t){state.goalsTab=t;reRender();}
+function setActiveRelease(id){state.activeRelease=id;reRender();}
+function setContentView(v){state.contentView=v;reRender();}
+function selectDay(d){state.selDay=state.selDay===d?null:d;reRender();}
+function addAllSuggestions(){state.aiSuggestions.filter(s=>!s.added).forEach(s=>addSuggestionToCalendar(s.id));}
+function quickAddEvent(typeId){openModal('event',null);setTimeout(()=>{const el=document.getElementById('ev-type');if(el){el.value=typeId;updateEventTiming();}},100);}
+
+// ══ STEMS ══════════════════════════════════════════════
+function readFileDT(f,folder){return new Promise(r=>{const rd=new FileReader();rd.onload=e=>r({id:uid(),name:f.name,size:f.size,type:f.type,folderName:folder||f._folderPath?.split('/')[0]||'',relativePath:f.webkitRelativePath||f._folderPath||f.name,dataUrl:e.target.result});rd.readAsDataURL(f);});}
+async function addStemFiles(files,folderName){const arr=Array.from(files).filter(f=>f.size<=52428800);const res=await Promise.all(arr.map(f=>readFileDT(f,folderName||f._folderPath?.split('/')[0]||'')));const names=new Set(state.stemFiles.map(s=>s.relativePath||s.name));state.stemFiles=[...state.stemFiles,...res.filter(r=>!names.has(r.relativePath||r.name))];renderStemList();}
+function handleStemInput(inp){addStemFiles(inp.files,'');inp.value='';}
+function handleStemFolderInput(inp){
+  const files=inp.files;
+  if(!files.length)return;
+  // Extract folder name from first file's webkitRelativePath
+  const folderName=files[0].webkitRelativePath?files[0].webkitRelativePath.split('/')[0]:'stems';
+  addStemFiles(files,folderName);
+  inp.value='';
+  toast(`Folder "${folderName}" uploaded (${files.length} files)`,'var(--neon)');
+}
+function handleStemDrop(e){
+  e.preventDefault();
+  document.getElementById('stem-dz')?.classList.remove('drag');
+  // Support dropped folders (dataTransfer.items with getAsEntry)
+  if(e.dataTransfer.items){
+    const promises=[];
+    for(const item of e.dataTransfer.items){
+      const entry=item.webkitGetAsEntry?.();
+      if(entry?.isDirectory){
+        promises.push(readDirectory(entry));
+      } else if(item.kind==='file'){
+        const f=item.getAsFile();
+        if(f) promises.push(Promise.resolve([f]));
+      }
+    }
+    Promise.all(promises).then(arrays=>{
+      const all=[].concat(...arrays);
+      addStemFiles(all,'drop');
+    });
+  } else {
+    addStemFiles(e.dataTransfer.files,'');
+  }
+}
+function readDirectory(dirEntry){
+  return new Promise(resolve=>{
+    const reader=dirEntry.createReader();
+    const results=[];
+    function readBatch(){
+      reader.readEntries(entries=>{
+        if(!entries.length){resolve(results);return;}
+        const ps=entries.map(entry=>{
+          if(entry.isFile) return new Promise(r=>entry.file(f=>{f._folderPath=dirEntry.name+'/'+f.name;r(f);}));
+          if(entry.isDirectory) return readDirectory(entry);
+          return Promise.resolve([]);
+        });
+        Promise.all(ps).then(arr=>{results.push(...[].concat(...arr));readBatch();});
+      });
+    }
+    readBatch();
+  });
+}
+function removeStem(id){state.stemFiles=state.stemFiles.filter(s=>s.id!==id);renderStemList();}
+function renderStemList(){
+  const el=document.getElementById('stem-list');if(!el)return;
+  if(!state.stemFiles.length){el.innerHTML='';return;}
+  // Group by folder
+  const grouped={};
+  state.stemFiles.forEach(s=>{const k=s.folderName||'__files__';if(!grouped[k])grouped[k]=[];grouped[k].push(s);});
+  const folders=Object.keys(grouped);
+  let html='';
+  folders.forEach(folder=>{
+    const files=grouped[folder];
+    if(folder!=='__files__'){
+      html+=`<div style="display:flex;align-items:center;gap:7px;padding:7px 10px 4px;"><span style="font-size:14px">📁</span><span style="font-size:11px;font-weight:600;color:var(--neon)">${esc(folder)}/</span><span style="font-size:10px;color:var(--text3);margin-left:auto">${files.length} file${files.length!==1?'s':''}</span></div>`;
+    }
+    html+=files.map(s=>{const m=stemMeta(s.name);const isA=s.type?.startsWith('audio/');const indent=folder!=='__files__'?'margin-left:14px;':'';return`<div class="stem-item" style="${indent}">
+      <div class="stem-icon" style="background:${m.color}">${m.icon}</div>
+      <div class="stem-info"><div class="stem-name">${esc(s.name)}</div><div class="stem-size">${m.label} · ${fmtBytes(s.size)}</div></div>
+      ${isA&&s.dataUrl?`<audio controls src="${s.dataUrl}" style="height:24px;width:70px;opacity:.7" preload="none"></audio>`:''}
+      <button class="stem-del" onclick="removeStem('${s.id}')">✕</button>
+    </div>`;}).join('');
+  });
+  html+=`<div style="font-size:10px;color:var(--text3);text-align:center;padding:4px 0;border-top:1px solid var(--border);margin-top:4px">${state.stemFiles.length} file${state.stemFiles.length!==1?'s':''} · ${fmtBytes(state.stemFiles.reduce((a,s)=>a+s.size,0))} total</div>`;
+  el.innerHTML=html;
+}
+
+// ══ MAIN RENDER ════════════════════════════════════════
+function render(){
+  const app=document.getElementById('app');if(!app)return;
+  if(!state.onboarded){
+    app.innerHTML=renderSB()+`<div class="screens">${renderOB()}</div>`;
+    return;
+  }
+  const scrMap={dashboard:renderDash,shows:renderShows,content:renderContent,release:renderRelease,vault:renderVault,goals:renderGoals};
+  const todayNotif=state.content.filter(c=>c.date===today()&&c.status!=='Done').length>0||state.events.filter(e=>e.date===today()).length>0;
+  const TABS=[{id:'dashboard',i:'⚡',l:'Home'},{id:'shows',i:'🎤',l:'Shows'},{id:'content',i:'📅',l:'Content'},{id:'release',i:'🚀',l:'Rollout'},{id:'vault',i:'🎵',l:'Vault'},{id:'goals',i:'🎯',l:'Goals'}];
+  app.innerHTML=renderSB()+
+    `<div class="screens" id="ms">${(scrMap[state.tab]||renderDash)()}</div>`+
+    `<div class="tabs">${TABS.map(t=>`<div class="tab ${state.tab===t.id?'on':''}" onclick="nav('${t.id}')"><div class="tab-i">${t.i}</div><div class="tab-l">${t.l}</div>${t.id==='content'&&todayNotif?`<div class="notif"></div>`:''}</div>`).join('')}</div>`+
+    renderModals()+renderPaywall();
+  state.emailSettings=S.get('m_email',{email:'',autoSend:false});
+}
+
+function reRender(){
+  const ms=document.getElementById('ms');
+  const scrMap={dashboard:renderDash,shows:renderShows,content:renderContent,release:renderRelease,vault:renderVault,goals:renderGoals};
+  if(ms)ms.innerHTML=(scrMap[state.tab]||renderDash)();
+  document.querySelectorAll('.tab').forEach(el=>{const id=el.getAttribute('onclick')?.match(/nav\('(\w+)'\)/)?.[1];if(id)el.classList.toggle('on',id===state.tab);});
+}
+
+// ══ BOOT ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  const phone=document.createElement('div');phone.className='phone';phone.id='app';
+  document.getElementById('root').appendChild(phone);
+  render();
+  setInterval(()=>{const el=document.querySelector('.sb-time');if(el)el.textContent=nowTime();},30000);
+});
+</script>
+<!-- Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+  // Initialize Supabase
+  const supabase = supabase.createClient(
+    'https://tbckdrmqxzppygouljnl.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInJlZiI6InRiY2tkcm1xeHpwcHlnb3Vsam5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4ODY3NTAsImV4cCI6MjA5MDQ2Mjc1MH0.A85dwr_p1IHxxB2ewFFAAKlqm2GcAMYz7D-S5yIx5J4'
+  );
+</script>
+</body>
+</html>
